@@ -733,6 +733,13 @@ cs:
     last_install: "Poslední instalace"
     pending_updates: "Čekající aktualizace?"
     history: "Nedávné aktualizace"
+  pending_updates:
+    title: "Čekající aktualizace"
+    description: "Toto jsou aktualizace Windows, které čekají na instalaci na tomto počítači, jak je ohlásil agent OpenUEM"
+    update_title: "Popis"
+    kb: "KB"
+    downloaded: "Staženo?"
+    no_info: "Žádné čekající aktualizace"
   updates_history:
     title: "Historie aktualizací"
     description: "Toto je historie nejnovějších aktualizací aplikovaných na tento počítač, jak je ohlásil agent OpenUEM"
