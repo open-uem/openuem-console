@@ -2,7 +2,7 @@ package computers_views
 
 import (
 	"fmt"
-	"github.com/dimmerz92/go-lucide-icons/templicons/icons"
+	"github.com/dimmerz92/go-icons/lucide"
 	"github.com/invopop/ctxi18n/i18n"
 	"github.com/labstack/echo/v4"
 	ent "github.com/open-uem/ent"
@@ -56,7 +56,7 @@ templ Tasks(c echo.Context, p partials.PaginationAndSort, agent *ent.Agent, repo
 										hx-swap="outerHTML"
 										hx-indicator="#run-profile-spinner"
 									>
-										@icons.Play(templ.Attributes{"class": "h-5 w-5"})
+										@lucide.Play(templ.Attributes{"class": "h-5 w-5"})
 										{ i18n.T(ctx, "agents.execute_task") }
 										<uk-icon id="run-profile-spinner" hx-history="false" icon="loader-circle" custom-class="htmx-indicator h-4 w-4 animate-spin" uk-cloack></uk-icon>
 									</button>
@@ -75,7 +75,7 @@ templ Tasks(c echo.Context, p partials.PaginationAndSort, agent *ent.Agent, repo
 										hx-swap="outerHTML"
 										hx-indicator="#run-task-spinner"
 									>
-										@icons.Play(templ.Attributes{"class": "h-5 w-5"})
+										@lucide.Play(templ.Attributes{"class": "h-5 w-5"})
 										{ i18n.T(ctx, "agents.execute_profile") }
 										<uk-icon id="run-task-spinner" hx-history="false" icon="loader-circle" custom-class="htmx-indicator h-4 w-4 animate-spin" uk-cloack></uk-icon>
 									</button>

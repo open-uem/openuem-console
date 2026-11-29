@@ -12,7 +12,7 @@ require (
 	github.com/biter777/countries v1.7.5
 	github.com/canidam/echo-scs-session v1.0.0
 	github.com/coreos/go-oidc/v3 v3.21.0
-	github.com/dimmerz92/go-lucide-icons v1.18.0
+	github.com/dimmerz92/go-icons v0.77.0
 	github.com/go-co-op/gocron/v2 v2.23.2
 	github.com/go-echarts/go-echarts/v2 v2.7.3
 	github.com/go-passwd/validator v0.0.0-20260318170815-401bc6bbbc9a
