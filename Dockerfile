@@ -1,6 +1,6 @@
-FROM golang:1.26 AS build
+FROM golang:1.27 AS build
 COPY . ./
-RUN go install github.com/a-h/templ/cmd/templ@v0.3.1001
+RUN go install github.com/a-h/templ/cmd/templ@v0.3.1118
 RUN templ generate
 RUN CGO_ENABLED=1 go build -o "/bin/openuem-console" .
 
