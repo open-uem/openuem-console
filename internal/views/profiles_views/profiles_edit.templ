@@ -2,7 +2,7 @@ package profiles_views
 
 import (
 	"fmt"
-	"github.com/dimmerz92/go-lucide-icons/templicons/icons"
+	"github.com/dimmerz92/go-icons/lucide"
 	"github.com/invopop/ctxi18n/i18n"
 	"github.com/labstack/echo/v4"
 	"github.com/open-uem/ent"
@@ -182,7 +182,7 @@ templ EditProfile(c echo.Context, p partials.PaginationAndSort, profile *ent.Pro
 									<tr class="uk-sortable-handle" data-sortable data-task-id={ t.ID } data-order={ t.Order } hx-history="false">
 										<td class="items-center !align-middle my-10">
 											<div class="flex gap-4 items-center !align-middle">
-												@icons.Move(templ.Attributes{"class": "h-5 w-5"})
+												@lucide.Move(templ.Attributes{"class": "h-5 w-5"})
 												@TaskTypeIcon(t.Type.String())
 												@TaskAgentIcon(t.AgentType.String())
 											</div>
@@ -353,7 +353,7 @@ templ TaskTypeIcon(taskType string) {
 		case task.TypeUpdateRegistryKeyDefaultValue.String():
 			<uk-icon hx-history="false" icon="book-up2" custom-class="mx-auto h-6 w-6 text-blue-600" uk-tooltip={ i18n.T(ctx, "tasks.update_registry_key_default_value") } uk-cloack></uk-icon>
 		case task.TypeAddLocalUser.String(), task.TypeAddUnixLocalUser.String():
-			@icons.UserRoundPlus(templ.Attributes{"class": "h-6 w-6 text-green-600", "uk-tooltip": i18n.T(ctx, "tasks.local_user_add")})
+			@lucide.UserRoundPlus(templ.Attributes{"class": "h-6 w-6 text-green-600", "uk-tooltip": i18n.T(ctx, "tasks.local_user_add")})
 		case task.TypeRemoveLocalUser.String(), task.TypeRemoveUnixLocalUser.String():
 			<uk-icon hx-history="false" icon="user-round-x" custom-class="mx-auto h-6 w-6 text-red-600" uk-tooltip={ i18n.T(ctx, "tasks.local_user_remove") } uk-cloack></uk-icon>
 		case task.TypeAddLocalGroup.String(), task.TypeAddUnixLocalGroup.String():
@@ -371,7 +371,7 @@ templ TaskTypeIcon(taskType string) {
 		case task.TypePowershellScript.String():
 			<uk-icon hx-history="false" icon="scroll-text" custom-class="mx-auto h-6 w-6 text-blue-600" uk-tooltip={ i18n.T(ctx, "tasks.powershell_script") } uk-cloack></uk-icon>
 		case task.TypeUnixScript.String():
-			@icons.ScrollText(templ.Attributes{"class": "h-6 w-6 text-blue-600", "uk-tooltip": i18n.T(ctx, "tasks.unix_script_subtype")})
+			@lucide.ScrollText(templ.Attributes{"class": "h-6 w-6 text-blue-600", "uk-tooltip": i18n.T(ctx, "tasks.unix_script_subtype")})
 		case task.TypeNetbirdInstall.String(), task.TypeNetbirdUninstall.String(), task.TypeNetbirdRegister.String():
 			<img src="/assets/img/svg/netbird.svg" class="w-5"/>
 	}
@@ -402,7 +402,7 @@ templ ConfirmClone(c echo.Context, commonInfo *partials.CommonInfo, allProfiles 
 			hx-swap="outerHTML"
 			hx-indicator="#run-profile-spinner"
 		>
-			@icons.Play(templ.Attributes{"class": "h-5 w-5"})
+			@lucide.Play(templ.Attributes{"class": "h-5 w-5"})
 			{ i18n.T(ctx, "agents.execute_task") }
 			<uk-icon id="run-profile-spinner" hx-history="false" icon="loader-circle" custom-class="htmx-indicator h-4 w-4 animate-spin" uk-cloack></uk-icon>
 		</button>
