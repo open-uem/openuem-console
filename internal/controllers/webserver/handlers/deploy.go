@@ -97,13 +97,20 @@ func (h *Handler) SearchPackagesAction(c echo.Context, action string) error {
 
 	if len(filteredSources) == 0 {
 		if useWinget {
-			filteredSources = append(allSources, "winget")
+			filteredSources = append(filteredSources, "winget")
+			// The packages of the console's private winget repository are searched
+			// by default too, like the computer's deploy search does: without this
+			// a package of the repository only shows up when its source is picked
+			// explicitly in the filter
+			if h.WinGetLibrary != nil {
+				filteredSources = append(filteredSources, models.LibraryPackageSource)
+			}
 		}
 		if useFlatpak {
-			filteredSources = append(allSources, "flatpak")
+			filteredSources = append(filteredSources, "flatpak")
 		}
 		if useBrew {
-			filteredSources = append(allSources, "brew")
+			filteredSources = append(filteredSources, "brew")
 		}
 	}
 
