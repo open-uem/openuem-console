@@ -75,6 +75,8 @@ github.com/devilAPI/ent v0.0.0-20261120155057-2817c60008ba h1:KaEC9iHbe18RRpNxQ4
 github.com/devilAPI/ent v0.0.0-20261120155057-2817c60008ba/go.mod h1:pnv1dXKu1JK/9XRIPkLBT1Ijxvqe6jDlatIQh6un37o=
 github.com/devilAPI/nats v0.0.0-20261105200231-d9b855acd99e h1:L3+zpO1pr92/h7ExZiAQHhppraxnOHW6ox6CXRyXQHg=
 github.com/devilAPI/nats v0.0.0-20261105200231-d9b855acd99e/go.mod h1:chcBtTU0QNmPvWecVPVlGe5LcEBHevv1Ee+ye8AnLAg=
+github.com/devilAPI/nats v0.0.0-20261106070022-b3a4794d5abe h1:6Ch0/eOYI+1OlGAJsGFU/It4dgAU5xD8sueQdMBC31o=
+github.com/devilAPI/nats v0.0.0-20261106070022-b3a4794d5abe/go.mod h1:chcBtTU0QNmPvWecVPVlGe5LcEBHevv1Ee+ye8AnLAg=
 github.com/dimmerz92/go-lucide-icons v1.15.0 h1:MkQ2T+vFVbcCYjTM+k8s2qJhWV0c8511P74iH7HlTb4=
 github.com/dimmerz92/go-lucide-icons v1.15.0/go.mod h1:ChzyAQSUWx/kxwCWKStjgTdEufBcKotMuzuZ7imMq1c=
 github.com/f-amaral/go-async v0.3.0 h1:h4kLsX7aKfdWaHvV0lf+/EE3OIeCzyeDYJDb/vDZUyg=
