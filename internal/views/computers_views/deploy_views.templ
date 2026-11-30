@@ -182,7 +182,7 @@ templ SearchPacketResult(c echo.Context, agentId string, packages []*ent.Softwar
 		</table>
 		@partials.Pagination(c, p, "post", "#deploy-search-results", "innerHTML", string(templ.URL(partials.GetNavigationUrl(commonInfo, fmt.Sprintf("/computers/%s/deploy/searchinstall", agentId)))), itemsPerPage)
 	} else {
-		<p class="uk-text-small uk-text-muted mt-8 mb-2">
+		<p class="uk-text-small uk-text-muted mt-2 mb-2">
 			{ i18n.T(ctx, "install.no_packages") }
 		</p>
 	}

@@ -111,6 +111,13 @@ func (h *Handler) findPackages(c echo.Context, commonInfo *partials.CommonInfo) 
 	if len(filteredSources) == 0 {
 		if useWinget {
 			filteredSources = append(filteredSources, "winget")
+			// The packages of the console's private winget repository are searched
+			// by default too, like the computer's deploy search does: without this
+			// a package of the repository only shows up when its source is picked
+			// explicitly in the filter
+			if h.WinGetLibrary != nil {
+				filteredSources = append(filteredSources, models.LibraryPackageSource)
+			}
 		}
 		if useFlatpak {
 			filteredSources = append(filteredSources, "flatpak")
