@@ -616,7 +616,7 @@ templ updateStatusLabel(row UpdateStatusRow) {
 
 templ Library(c echo.Context, packages []wingetrepo.Package, successMessage string, commonInfo *partials.CommonInfo) {
 	<title>OpenUEM | { i18n.T(ctx, "Deploy") } | { i18n.T(ctx, actionTitle(TabLibrary)) } </title>
-	@partials.Header(c, []partials.Breadcrumb{{Title: i18n.T(ctx, "Deploy"), Url: string(templ.URL(partials.GetNavigationUrl(commonInfo, "/deploy")))}, {Title: i18n.T(ctx, actionTitle(TabLibrary)), Url: string(templ.URL(partials.GetNavigationUrl(commonInfo, actionPath(TabLibrary))))}}, commonInfo)
+	@partials.Header(c, []partials.Breadcrumb{{Title: i18n.T(ctx, "Deploy"), Url: string(templ.URL(partials.GetNavigationUrl(commonInfo, "/deploy")))}, {Title: i18n.T(ctx, actionTitle(TabLibrary)), Url: libraryActionUrl(commonInfo, "")}}, commonInfo)
 	<main class="grid flex-1 items-start gap-4 p-4 sm:px-6 sm:py-0 md:gap-8">
 		<div class="uk-width-1-2@m uk-card uk-card-default">
 			<div class="uk-card-body uk-flex uk-flex-column gap-4">
@@ -635,7 +635,7 @@ templ Library(c echo.Context, packages []wingetrepo.Package, successMessage stri
 					<div class="uk-card-body">
 						<form
 							class="flex flex-col gap-4"
-							hx-post={ string(templ.URL(partials.GetNavigationUrl(commonInfo, actionPath(TabLibrary)))) }
+							hx-post={ libraryActionUrl(commonInfo, "") }
 							hx-encoding="multipart/form-data"
 							hx-target="#main"
 							hx-swap="outerHTML"
@@ -734,18 +734,24 @@ templ Library(c echo.Context, packages []wingetrepo.Package, successMessage stri
 											</td>
 											<td class="!align-middle">{ commonInfo.Translator.FmtDateMedium(p.Uploaded.Local()) }</td>
 											<td class="!align-middle">
-												<button
-													type="button"
-													class="text-red-600"
-													title={ i18n.T(ctx, "library.remove") }
-													hx-post={ string(templ.URL(partials.GetNavigationUrl(commonInfo, actionPath(TabLibrary)+"/delete"))) }
-													hx-vals={ libraryPackageValues(p) }
-													hx-confirm={ i18n.T(ctx, "library.confirm_remove", p.PackageName, p.PackageVersion) }
-													hx-target="#main"
-													hx-swap="outerHTML"
-												>
-													<uk-icon hx-history="false" icon="trash-2" custom-class="h-5 w-5" uk-cloack></uk-icon>
-												</button>
+												if canRemoveLibraryPackage(p, commonInfo) {
+													<button
+														type="button"
+														class="text-red-600"
+														title={ i18n.T(ctx, "library.remove") }
+														hx-post={ libraryActionUrl(commonInfo, "/delete") }
+														hx-vals={ libraryPackageValues(p) }
+														hx-confirm={ i18n.T(ctx, "library.confirm_remove", p.PackageName, p.PackageVersion) }
+														hx-target="#main"
+														hx-swap="outerHTML"
+													>
+														<uk-icon hx-history="false" icon="trash-2" custom-class="h-5 w-5" uk-cloack></uk-icon>
+													</button>
+												} else {
+													<span class="uk-text-small uk-text-muted" uk-tooltip={ "title: " + i18n.T(ctx, "library.global_only") }>
+														<a class="uk-text-muted" href="/admin/library">{ i18n.T(ctx, "library.scope_all") }</a>
+													</span>
+												}
 											</td>
 										</tr>
 									}
@@ -763,7 +769,7 @@ templ Library(c echo.Context, packages []wingetrepo.Package, successMessage stri
 						<button
 							type="button"
 							class="uk-button uk-button-default"
-							hx-post={ string(templ.URL(partials.GetNavigationUrl(commonInfo, actionPath(TabLibrary)+"/register"))) }
+							hx-post={ libraryActionUrl(commonInfo, "/register") }
 							hx-target="#main"
 							hx-swap="outerHTML"
 							hx-indicator="#library-register-spinner"
@@ -784,4 +790,22 @@ templ libraryField(name string, label string) {
 		<label class="uk-form-label" for={ name }>{ i18n.T(ctx, label) }</label>
 		<input type="text" class="uk-input" id={ name } name={ name } spellcheck="false" placeholder={ i18n.T(ctx, "library.from_installer") }/>
 	</div>
+}
+
+// canRemoveLibraryPackage reports if the current view may remove the package: packages
+// available to every organization are only managed in the console's global view
+func canRemoveLibraryPackage(p wingetrepo.Package, commonInfo *partials.CommonInfo) bool {
+	if p.TenantID == 0 {
+		return commonInfo.TenantID == "-1"
+	}
+	return true
+}
+
+// libraryActionUrl is the URL of a library page action. The console's global view
+// is its own route mount, so its forms can't go through GetNavigationUrl
+func libraryActionUrl(commonInfo *partials.CommonInfo, action string) string {
+	if commonInfo.IsAdmin {
+		return "/admin/library" + action
+	}
+	return string(templ.URL(partials.GetNavigationUrl(commonInfo, actionPath(TabLibrary)+action)))
 }
