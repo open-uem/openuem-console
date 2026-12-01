@@ -184,6 +184,11 @@ func (h *Handler) Register(e *echo.Echo, registerRateLimit float64) {
 	e.GET("/deploy/updateall", h.DeployUpdateAll, h.IsAuthenticated)
 	e.GET("/deploy/updatestatus", h.DeployUpdateStatus, h.IsAuthenticated)
 	e.GET("/deploy/library", h.DeployLibrary, h.IsAuthenticated)
+	// The console's global view: only the packages available to every organization
+	e.GET("/admin/library", h.DeployLibrary, h.IsAuthenticated)
+	e.POST("/admin/library", h.DeployLibraryUpload, h.IsAuthenticated)
+	e.POST("/admin/library/delete", h.DeployLibraryDelete, h.IsAuthenticated)
+	e.POST("/admin/library/register", h.DeployLibraryRegister, h.IsAuthenticated)
 	e.POST("/deploy/library", h.DeployLibraryUpload, h.IsAuthenticated)
 	e.POST("/deploy/library/delete", h.DeployLibraryDelete, h.IsAuthenticated)
 	e.POST("/deploy/library/register", h.DeployLibraryRegister, h.IsAuthenticated)
