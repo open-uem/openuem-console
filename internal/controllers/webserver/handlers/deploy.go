@@ -17,6 +17,7 @@ import (
 	"github.com/open-uem/openuem-console/internal/views/deploy_views"
 	"github.com/open-uem/openuem-console/internal/views/filters"
 	"github.com/open-uem/openuem-console/internal/views/partials"
+	"github.com/open-uem/openuem-console/internal/wingetrepo"
 )
 
 // agentPackageSubjects are the NATS subjects used to ask an agent to install, update or uninstall a package
@@ -317,6 +318,15 @@ func (h *Handler) DeployPackageToSelectedAgents(c echo.Context) error {
 		return RenderError(c, partials.ErrorMessage(i18n.T(c.Request().Context(), "agents.no_selected_agents_to_deploy"), true))
 	}
 
+	// A package of the console's private winget repository is installed from
+	// there: the agent pins the source, so winget doesn't search the other
+	// sources, which may be unreachable or broken
+	source := c.FormValue("filterBySource")
+	repository := ""
+	if source == models.LibraryPackageSource {
+		repository = wingetrepo.SourceIdentifier
+	}
+
 	for _, agent := range allowed {
 		deployAction := openuem_nats.DeployAction{
 			AgentId:         agent,
@@ -326,6 +336,7 @@ func (h *Handler) DeployPackageToSelectedAgents(c echo.Context) error {
 			PackageBranch:   packageBranch,
 			PackageBrewType: packageBrewType,
 			PackageVerified: isPackageVerified,
+			Repository:      repository,
 		}
 
 		actionBytes, err := json.Marshal(deployAction)
