@@ -97,6 +97,14 @@ templ Header(c echo.Context, breadcrumbs []Breadcrumb, commonInfo *CommonInfo) {
 							{ i18n.T(ctx,"Global Config") }
 						</option>
 					}
+					if globalUrl := globalViewUrl(c); globalUrl != "" {
+						<option
+							class="!align-middle"
+							value={ globalUrl }
+						>
+							{ i18n.T(ctx,"Global Config") }
+						</option>
+					}
 					for _, t := range commonInfo.Tenants {
 						<option
 							class="!align-middle"
@@ -334,6 +342,18 @@ func GetNavigationUrl(commonInfo *CommonInfo, location string) string {
 	}
 
 	return fmt.Sprintf("/tenant/%s/site/%s%s", commonInfo.TenantID, commonInfo.SiteID, location)
+}
+
+// globalViewUrl returns the URL of the console's global view for the current page,
+// or an empty string if the page has no global counterpart. The global view is its
+// own route mount, so only some pages have one (the admin section, profiles, tasks,
+// the software library, ...)
+func globalViewUrl(c echo.Context) string {
+	pathElements := strings.Split(c.Request().URL.Path, "/")
+	if len(pathElements) >= 3 && pathElements[len(pathElements)-2] == "deploy" && pathElements[len(pathElements)-1] == "library" {
+		return "/admin/library"
+	}
+	return ""
 }
 
 func GetSiteSelectorUrl(c echo.Context, commonInfo *CommonInfo, siteID int) string {

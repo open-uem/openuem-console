@@ -748,9 +748,7 @@ templ Library(c echo.Context, packages []wingetrepo.Package, successMessage stri
 														<uk-icon hx-history="false" icon="trash-2" custom-class="h-5 w-5" uk-cloack></uk-icon>
 													</button>
 												} else {
-													<span class="uk-text-small uk-text-muted" uk-tooltip={ "title: " + i18n.T(ctx, "library.global_only") }>
-														<a class="uk-text-muted" href="/admin/library">{ i18n.T(ctx, "library.scope_all") }</a>
-													</span>
+													<span class="uk-text-muted" uk-tooltip={ "title: " + i18n.T(ctx, "library.global_only") }>—</span>
 												}
 											</td>
 										</tr>
