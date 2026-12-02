@@ -381,6 +381,8 @@ en:
       speed: "Speed"
       part_number: "Part #"
       vendor: "Vendor"
+      graphics_cards: "Graphics cards"
+      driver_version: "Driver version"
     os:
       title: "Operating System"
       description: "This is the information about the operating system reported by the OpenUEM agent"

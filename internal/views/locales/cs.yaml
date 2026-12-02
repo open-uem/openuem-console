@@ -381,6 +381,8 @@ cs:
       speed: "Rychlost"
       part_number: "Díl č."
       vendor: "Výrobce"
+      graphics_cards: "Grafické karty"
+      driver_version: "Verze ovladače"
     os:
       title: "Operační systém"
       description: "Toto jsou informace o operačním systému ohlášené agentem OpenUEM"

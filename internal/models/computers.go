@@ -366,7 +366,7 @@ func (m *Model) GetAgentComputerInfo(agentId string, c *partials.CommonInfo) (*e
 	}
 
 	if siteID == -1 {
-		agent, err := m.Client.Agent.Query().WithComputer().WithMemoryslots().WithTags().WithRelease().
+		agent, err := m.Client.Agent.Query().WithComputer().WithMemoryslots().WithGraphicscards().WithTags().WithRelease().
 			Where(agent.ID(agentId)).
 			Where(agent.HasSiteWith(site.HasTenantWith(tenant.ID(tenantID)))).
 			Only(context.Background())
@@ -375,7 +375,7 @@ func (m *Model) GetAgentComputerInfo(agentId string, c *partials.CommonInfo) (*e
 		}
 		return agent, nil
 	} else {
-		agent, err := m.Client.Agent.Query().WithComputer().WithMemoryslots().WithTags().WithRelease().
+		agent, err := m.Client.Agent.Query().WithComputer().WithMemoryslots().WithGraphicscards().WithTags().WithRelease().
 			Where(agent.ID(agentId)).
 			Where(agent.HasSiteWith(site.ID(siteID), site.HasTenantWith(tenant.ID(tenantID)))).
 			Only(context.Background())
