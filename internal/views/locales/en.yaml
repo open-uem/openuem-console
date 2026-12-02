@@ -390,6 +390,11 @@ en:
       installation: "Installation date"
       last_bootup: "Last Bootup"
       domain: "Domain"
+      logged_on_users_title: "Logged-on users"
+      logged_on_users_description: "Users that have logged in to this system, as reported by the OpenUEM agent and preserved in the database"
+      logged_on_user: "User"
+      last_logon: "Last logon"
+      no_logged_on_users: "No logged-on users information is available yet"
     monitor:
       title: "Monitors"
       description: "These are the monitors connected to this computer as reported by the OpenUEM agent"

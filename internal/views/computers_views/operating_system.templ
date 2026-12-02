@@ -67,6 +67,37 @@ templ OperatingSystem(c echo.Context, p partials.PaginationAndSort, agent *ent.A
 						</tr>
 					</table>
 				</div>
+				<div class="uk-width-1-2@m uk-card uk-card-default">
+					<div class="uk-card-header">
+						<div class="flex items-center gap-2">
+							<uk-icon hx-history="false" icon="users" custom-class="h-5 w-5" uk-cloack></uk-icon>
+							<h3 class="uk-card-title">{ i18n.T(ctx, "inventory.os.logged_on_users_title") }</h3>
+						</div>
+						<p class="uk-margin-small-top uk-text-small">
+							{ i18n.T(ctx, "inventory.os.logged_on_users_description") }
+						</p>
+					</div>
+					<div class="uk-card-body">
+						if len(agent.Edges.Loggedonusers) > 0 {
+							<table class="uk-table uk-table-small uk-table-divider uk-table-striped">
+								<thead>
+									<tr>
+										<th>{ i18n.T(ctx, "inventory.os.logged_on_user") }</th>
+										<th>{ i18n.T(ctx, "inventory.os.last_logon") }</th>
+									</tr>
+								</thead>
+								for _, user := range agent.Edges.Loggedonusers {
+									<tr>
+										<td>{ user.Name }</td>
+										<td>{ commonInfo.Translator.FmtDateMedium(user.LastLogon.Local()) + " " + commonInfo.Translator.FmtTimeShort(user.LastLogon.Local()) }</td>
+									</tr>
+								}
+							</table>
+						} else {
+							<p class="uk-text-small uk-text-muted">{ i18n.T(ctx, "inventory.os.no_logged_on_users") }</p>
+						}
+					</div>
+				</div>
 			</div>
 		</div>
 	</main>
