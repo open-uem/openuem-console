@@ -10,6 +10,7 @@ import (
 	"github.com/open-uem/openuem-console/internal/controllers/sessions"
 	"github.com/open-uem/openuem-console/internal/controllers/webserver"
 	"github.com/open-uem/openuem-console/internal/models"
+	"github.com/open-uem/openuem-console/internal/wingetrepo"
 	"github.com/open-uem/utils"
 	"golang.org/x/mod/semver"
 )
@@ -232,6 +233,9 @@ func (w *Worker) StartConsoleService() {
 	w.AuthServer = authserver.New(w.Model, w.SessionManager, w.CACertPath, serverName, consolePort, authPort, w.ReverseProxyAuthPort, w.EncryptionMasterKey)
 	w.AuthServer.Handler.WinGetLibrary = w.WinGetLibrary
 	w.AuthServer.Handler.WinGetKey = []byte(w.JWTKey)
+	if len(w.JWTKey) < wingetrepo.MinAgentTokenKeyLength {
+		log.Printf("[ERROR]: the JWT key is shorter than %d bytes, the winget repository refuses to serve the agents. Use a longer key", wingetrepo.MinAgentTokenKeyLength)
+	}
 	w.AuthServer.Handler.WinGetBaseURL = w.WebServer.Handler.ConsoleBaseURL()
 
 	// The winget repository is served by the web server, which doesn't ask for client

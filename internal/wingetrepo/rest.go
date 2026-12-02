@@ -13,6 +13,11 @@ import (
 // SourceIdentifier identifies the console's REST source to winget
 const SourceIdentifier = "OpenUEM"
 
+// minAgentTokenKeyLength is the minimum length of the server key that mints the
+// agents' source tokens; a shorter key is refused instead of minting
+// predictable tokens
+const MinAgentTokenKeyLength = 16
+
 // ServerSupportedVersions are the versions of the WinGet REST source API implemented here
 var ServerSupportedVersions = []string{"1.0.0", "1.1.0"}
 
@@ -281,17 +286,29 @@ func BuildManifest(versions []Package, installersURL string) ManifestResponse {
 	return ManifestResponse{Data: m}
 }
 
+// agentTokenKey derives the winget source key from the server's JWT key. The
+// tokens are a separate security domain from the email confirmation JWTs, so
+// one leaked key material doesn't hand out the other's tokens, and a weak
+// operator-chosen JWT key can't be brute-forced against the source URLs
+// without the HMAC preimage.
+func agentTokenKey(key []byte) []byte {
+	mac := hmac.New(sha256.New, key)
+	mac.Write([]byte("openuem-winget-source-key"))
+	return mac.Sum(nil)
+}
+
 // AgentToken is the secret part of an agent's source URL. It's derived from the agent id
 // with a server key, so nothing has to be stored to check it.
 func AgentToken(key []byte, agentID string) string {
-	mac := hmac.New(sha256.New, key)
+	mac := hmac.New(sha256.New, agentTokenKey(key))
 	mac.Write([]byte("openuem-winget-source:" + agentID))
 	return base64.RawURLEncoding.EncodeToString(mac.Sum(nil))
 }
 
-// ValidAgentToken checks an agent's token in constant time
+// ValidAgentToken checks an agent's token in constant time. A too short server
+// key is refused instead of minting predictable tokens
 func ValidAgentToken(key []byte, agentID, token string) bool {
-	return len(key) > 0 && agentID != "" && hmac.Equal([]byte(AgentToken(key, agentID)), []byte(token))
+	return len(key) >= MinAgentTokenKeyLength && agentID != "" && hmac.Equal([]byte(AgentToken(key, agentID)), []byte(token))
 }
 
 // SourceURL is the URL of the REST source for an agent. baseURL is the auth server's address.

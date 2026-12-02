@@ -233,11 +233,18 @@ func (h *Handler) DeployLibraryUpload(c echo.Context) error {
 	if !strings.HasSuffix(strings.ToLower(p.InstallerFile), extension) {
 		p.InstallerFile += extension
 	}
-	if c.FormValue("library-scope") != "all" {
+	switch c.FormValue("library-scope") {
+	case "all":
+		// No tenant: the package is available to every organization
+	case "organization":
 		p.TenantID, _ = strconv.Atoi(commonInfo.TenantID)
 		if p.TenantID < 0 {
-			p.TenantID = 0
+			// The console's global view is not an organization: refuse instead of
+			// silently making the package available to every organization
+			return RenderError(c, partials.ErrorMessage(i18n.T(ctx, "library.no_tenant"), false))
 		}
+	default:
+		return RenderError(c, partials.ErrorMessage(i18n.T(ctx, "library.invalid_scope"), false))
 	}
 
 	// Tasks install a library package from the repository, any other identifier from
@@ -288,13 +295,22 @@ func (h *Handler) DeployLibraryDelete(c echo.Context) error {
 		return RenderError(c, partials.ErrorMessage(err.Error(), false))
 	}
 	found := false
+	match := wingetrepo.Package{}
 	for _, p := range packages {
 		if p.PackageIdentifier == packageID && p.PackageVersion == version {
 			found = true
+			match = p
 		}
 	}
 	if !found {
 		return RenderError(c, partials.ErrorMessage(i18n.T(ctx, "library.not_found"), false))
+	}
+
+	// Packages available to every organization are only managed in the console's
+	// global view, so an organization can't remove another one's installers
+	tenantID, _ := strconv.Atoi(commonInfo.TenantID)
+	if tenantID != -1 && match.TenantID != tenantID {
+		return RenderError(c, partials.ErrorMessage(i18n.T(ctx, "library.global_only"), false))
 	}
 
 	if err := h.WinGetLibrary.Remove(packageID, version); err != nil {
