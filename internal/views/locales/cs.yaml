@@ -390,6 +390,11 @@ cs:
       installation: "Datum instalace"
       last_bootup: "Poslední spuštění"
       domain: "Doména"
+      logged_on_users_title: "Přihlášení uživatelé"
+      logged_on_users_description: "Uživatelé, kteří se přihlásili k tomuto systému, jak je ohlásil agent OpenUEM a jak jsou uloženi v databázi"
+      logged_on_user: "Uživatel"
+      last_logon: "Poslední přihlášení"
+      no_logged_on_users: "Informace o přihlášených uživatelích zatím nejsou k dispozici"
     monitor:
       title: "Monitory"
       description: "Toto jsou monitory připojené k tomuto počítači, jak je ohlásil agent OpenUEM"

@@ -10,6 +10,7 @@ import (
 	"github.com/open-uem/ent/agent"
 	"github.com/open-uem/ent/app"
 	"github.com/open-uem/ent/computer"
+	"github.com/open-uem/ent/loggedonuser"
 	"github.com/open-uem/ent/networkadapter"
 	"github.com/open-uem/ent/operatingsystem"
 	"github.com/open-uem/ent/predicate"
@@ -397,7 +398,7 @@ func (m *Model) GetAgentOSInfo(agentId string, c *partials.CommonInfo) (*ent.Age
 	}
 
 	if siteID == -1 {
-		agent, err := m.Client.Agent.Query().WithOperatingsystem().WithTags().WithRelease().
+		agent, err := m.Client.Agent.Query().WithOperatingsystem().WithLoggedonusers(func(q *ent.LoggedOnUserQuery) { q.Order(ent.Desc(loggedonuser.FieldLastLogon)) }).WithTags().WithRelease().
 			Where(agent.ID(agentId)).
 			Where(agent.HasSiteWith(site.HasTenantWith(tenant.ID(tenantID)))).
 			Only(context.Background())
@@ -406,7 +407,7 @@ func (m *Model) GetAgentOSInfo(agentId string, c *partials.CommonInfo) (*ent.Age
 		}
 		return agent, nil
 	} else {
-		agent, err := m.Client.Agent.Query().WithOperatingsystem().WithTags().WithRelease().
+		agent, err := m.Client.Agent.Query().WithOperatingsystem().WithLoggedonusers(func(q *ent.LoggedOnUserQuery) { q.Order(ent.Desc(loggedonuser.FieldLastLogon)) }).WithTags().WithRelease().
 			Where(agent.ID(agentId)).
 			Where(agent.HasSiteWith(site.ID(siteID), site.HasTenantWith(tenant.ID(tenantID)))).
 			Only(context.Background())
