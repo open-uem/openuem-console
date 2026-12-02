@@ -140,3 +140,5 @@ require (
 tool github.com/a-h/templ/cmd/templ
 
 replace github.com/open-uem/ent => github.com/Devority/ent v0.0.0-20261202152130-5b60d0abf55a
+
+replace github.com/open-uem/nats => github.com/Devority/nats v0.11.1-0.20261202163113-7c37950cc724
