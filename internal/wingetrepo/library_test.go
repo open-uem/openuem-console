@@ -189,12 +189,14 @@ func TestBuildManifest(t *testing.T) {
 }
 
 func TestAgentToken(t *testing.T) {
-	key := []byte("server key")
+	key := []byte("a server key of 16+")
 	token := AgentToken(key, "agent1")
 	assert.True(t, ValidAgentToken(key, "agent1", token))
 	assert.False(t, ValidAgentToken(key, "agent2", token), "token of another agent")
 	assert.False(t, ValidAgentToken([]byte("other key"), "agent1", token), "token of another server")
 	assert.False(t, ValidAgentToken(nil, "agent1", AgentToken(nil, "agent1")), "no key")
+	short := []byte("too short")
+	assert.False(t, ValidAgentToken(short, "agent1", AgentToken(short, "agent1")), "key shorter than the minimum length")
 	assert.Equal(t, "https://console.example.com:1324/winget/agent1/"+token, SourceURL("https://console.example.com:1324", key, "agent1"))
 }
 

@@ -3,6 +3,7 @@ package computers_views
 import (
 	"encoding/json"
 	"fmt"
+	"html"
 	"github.com/invopop/ctxi18n/i18n"
 	"github.com/labstack/echo/v4"
 	"github.com/open-uem/ent"
@@ -205,7 +206,7 @@ templ availableUpdatesTable(agentId string, updates []openuem_nats.AvailableUpda
 
 templ updateScope(u openuem_nats.AvailableUpdate) {
 	if u.Scope == openuem_nats.PackageScopeUser {
-		<span class="uk-badge" uk-tooltip={ "title: " + strings.Join(u.Users, ", ") }>
+		<span class="uk-badge" uk-tooltip={ "title: " + html.EscapeString(strings.Join(u.Users, ", ")) }>
 			{ i18n.T(ctx, "package_updates.scope_user") }
 		</span>
 	} else if u.Scope == openuem_nats.PackageScopeMachine {

@@ -46,7 +46,7 @@ func TestWinGetSource(t *testing.T) {
 	add("Example.Tenant1", "2.0", tenant1.ID, "tenant 1 installer")
 	add("Example.Tenant2", "3.0", tenant2.ID, "tenant 2 installer")
 
-	key := []byte("server key")
+	key := []byte("a server key of 16+")
 	h := &Handler{Model: &models.Model{Client: client}, WinGetLibrary: library, WinGetKey: key}
 	e := echo.New()
 	h.RegisterWinGetSource(e)

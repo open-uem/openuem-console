@@ -305,7 +305,19 @@ func (h *Handler) DeployPackageToSelectedAgents(c echo.Context) error {
 		return RenderError(c, partials.ErrorMessage(i18n.T(c.Request().Context(), "nats.not_connected"), false))
 	}
 
+	// Only agents of the current organization and site can be asked, the IDs come
+	// from the request
+	allowed := []string{}
 	for _, agent := range agents {
+		if _, err := h.Model.GetAgentById(agent, commonInfo); err == nil {
+			allowed = append(allowed, agent)
+		}
+	}
+	if len(allowed) == 0 {
+		return RenderError(c, partials.ErrorMessage(i18n.T(c.Request().Context(), "agents.no_selected_agents_to_deploy"), true))
+	}
+
+	for _, agent := range allowed {
 		deployAction := openuem_nats.DeployAction{
 			AgentId:         agent,
 			Action:          action,
