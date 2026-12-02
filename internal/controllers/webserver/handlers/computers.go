@@ -29,6 +29,7 @@ import (
 	"github.com/open-uem/openuem-console/internal/views/computers_views"
 	"github.com/open-uem/openuem-console/internal/views/filters"
 	"github.com/open-uem/openuem-console/internal/views/partials"
+	"github.com/open-uem/openuem-console/internal/wingetrepo"
 	"github.com/open-uem/utils"
 	"github.com/open-uem/wingetcfg/wingetcfg"
 	"gopkg.in/yaml.v3"
@@ -1072,6 +1073,7 @@ func (h *Handler) ComputerDeployInstall(c echo.Context) error {
 	packageBranch := c.FormValue("filterByPackageBranch")
 	packageBrewType := c.FormValue("filterByPackageBrewType")
 	packageVerified := c.FormValue("filterByPackageVerified")
+	packageSource := c.FormValue("filterBySource")
 
 	if packageId == "" || packageName == "" {
 		return RenderError(c, partials.ErrorMessage(i18n.T(c.Request().Context(), "agents.deploy_empty_values"), true))
@@ -1110,7 +1112,12 @@ func (h *Handler) ComputerDeployInstall(c echo.Context) error {
 	action.PackageBranch = packageBranch
 	action.PackageBrewType = packageBrewType
 	action.PackageVerified = isPackageVerified
-	// action.Repository = "winget"
+	// A package of the console's private winget repository is installed from
+	// there, so the agent pins the source and winget doesn't search the other
+	// sources, which may be unreachable or broken under SYSTEM
+	if packageSource == models.LibraryPackageSource {
+		action.Repository = wingetrepo.SourceIdentifier
+	}
 	action.Action = "install"
 
 	data, err := json.Marshal(action)
@@ -1151,6 +1158,7 @@ func (h *Handler) ComputerDeployUpdate(c echo.Context) error {
 	packageBranch := c.FormValue("filterByPackageBranch")
 	packageBrewType := c.FormValue("filterByPackageBrewType")
 	packageVerified := c.FormValue("filterByPackageVerified")
+	packageSource := c.FormValue("filterBySource")
 
 	if packageId == "" || packageName == "" {
 		return RenderError(c, partials.ErrorMessage(i18n.T(c.Request().Context(), "agents.deploy_empty_values"), true))
@@ -1175,7 +1183,12 @@ func (h *Handler) ComputerDeployUpdate(c echo.Context) error {
 	action.PackageBranch = packageBranch
 	action.PackageBrewType = packageBrewType
 	action.PackageVerified = isPackageVerified
-	// action.Repository = "winget"
+	// A package of the console's private winget repository is updated from
+	// there, so the agent pins the source and winget doesn't search the other
+	// sources, which may be unreachable or broken under SYSTEM
+	if packageSource == models.LibraryPackageSource {
+		action.Repository = wingetrepo.SourceIdentifier
+	}
 	action.Action = "update"
 
 	data, err := json.Marshal(action)
@@ -1221,6 +1234,7 @@ func (h *Handler) ComputerDeployUninstall(c echo.Context) error {
 	packageBranch := c.FormValue("filterByPackageBranch")
 	packageBrewType := c.FormValue("filterByPackageBrewType")
 	packageVerified := c.FormValue("filterByPackageVerified")
+	packageSource := c.FormValue("filterBySource")
 
 	if packageId == "" || packageName == "" {
 		return RenderError(c, partials.ErrorMessage(i18n.T(c.Request().Context(), "agents.deploy_empty_values"), true))
@@ -1255,7 +1269,12 @@ func (h *Handler) ComputerDeployUninstall(c echo.Context) error {
 	action.PackageBranch = packageBranch
 	action.PackageBrewType = packageBrewType
 	action.PackageVerified = isPackageVerified
-	// action.Repository = "winget"
+	// A package of the console's private winget repository is uninstalled from
+	// there, so the agent pins the source and winget doesn't search the other
+	// sources, which may be unreachable or broken under SYSTEM
+	if packageSource == models.LibraryPackageSource {
+		action.Repository = wingetrepo.SourceIdentifier
+	}
 	action.Action = "uninstall"
 
 	data, err := json.Marshal(action)

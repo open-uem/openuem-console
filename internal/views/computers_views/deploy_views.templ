@@ -165,6 +165,7 @@ templ SearchPacketResult(c echo.Context, agentId string, packages []*ent.Softwar
 								<input type="hidden" name="filterByPackageBranch" value={ p.Branch }/>
 								<input type="hidden" name="filterByPackageBrewType" value={ p.BrewType }/>
 								<input type="hidden" name="filterByPackageVerified" value={ strconv.FormatBool(p.Verified) }/>
+								<input type="hidden" name="filterBySource" value={ p.Source }/>
 								<button
 									type="submit"
 									hx-post={ string(templ.URL(partials.GetNavigationUrl(commonInfo, fmt.Sprintf("/computers/%s/deploy/install", agentId)))) }
@@ -262,6 +263,7 @@ templ DeploymentsTable(c echo.Context, p partials.PaginationAndSort, agentId str
 									<input type="hidden" name="filterByPackageBranch" value={ item.Branch }/>
 									<input type="hidden" name="filterByPackageBrewType" value={ item.BrewType }/>
 									<input type="hidden" name="filterByPackageVerified" value={ strconv.FormatBool(item.Verified) }/>
+									<input type="hidden" name="filterBySource" value={ DeploymentPackageSource(item.PackageID, libraryPackages) }/>
 									<button
 										type="submit"
 										hx-post={ string(templ.URL(partials.GetNavigationUrl(commonInfo, fmt.Sprintf("/computers/%s/deploy/install", agentId)))) }
@@ -280,6 +282,7 @@ templ DeploymentsTable(c echo.Context, p partials.PaginationAndSort, agentId str
 									<input type="hidden" name="filterByPackageBranch" value={ item.Branch }/>
 									<input type="hidden" name="filterByPackageBrewType" value={ item.BrewType }/>
 									<input type="hidden" name="filterByPackageVerified" value={ strconv.FormatBool(item.Verified) }/>
+									<input type="hidden" name="filterBySource" value={ DeploymentPackageSource(item.PackageID, libraryPackages) }/>
 									<button
 										type="submit"
 										hx-post={ string(templ.URL(partials.GetNavigationUrl(commonInfo, fmt.Sprintf("/computers/%s/deploy/update", agentId)))) }
@@ -297,6 +300,7 @@ templ DeploymentsTable(c echo.Context, p partials.PaginationAndSort, agentId str
 								<input type="hidden" name="filterByPackageBranch" value={ item.Branch }/>
 								<input type="hidden" name="filterByPackageBrewType" value={ item.BrewType }/>
 								<input type="hidden" name="filterByPackageVerified" value={ strconv.FormatBool(item.Verified) }/>
+									<input type="hidden" name="filterBySource" value={ DeploymentPackageSource(item.PackageID, libraryPackages) }/>
 								<button
 									type="submit"
 									hx-post={ string(templ.URL(partials.GetNavigationUrl(commonInfo, fmt.Sprintf("/computers/%s/deploy/uninstall", agentId)))) }
