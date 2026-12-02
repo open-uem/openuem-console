@@ -22,6 +22,7 @@ import (
 	"github.com/open-uem/openuem-console/internal/models"
 	"github.com/open-uem/openuem-console/internal/views/deploy_views"
 	"github.com/open-uem/openuem-console/internal/views/partials"
+	"github.com/open-uem/openuem-console/internal/wingetrepo"
 	"github.com/robfig/cron/v3"
 )
 
@@ -451,6 +452,11 @@ func (h *Handler) runScheduledPackageAction(agents []*ent.Agent, event *ent.Sche
 		return false, "No enabled computer belongs to the organization of this task"
 	}
 
+	// A package of the console's private winget repository is deployed from
+	// there, so the agents pin the source and winget doesn't search the other
+	// sources, which may be unreachable or broken under SYSTEM
+	repository := h.scheduledEventRepository(event.PackageID, tenantID)
+
 	asked, failures := 0, 0
 	limit := make(chan struct{}, updatePackagesConcurrency)
 	var mu sync.Mutex
@@ -475,6 +481,7 @@ func (h *Handler) runScheduledPackageAction(agents []*ent.Agent, event *ent.Sche
 				PackageBranch:   event.PackageBranch,
 				PackageBrewType: event.PackageBrewType,
 				PackageVerified: event.PackageVerified,
+				Repository:      repository,
 			}
 
 			deploymentFailed, err := h.Model.DeploymentFailed(agentID, event.PackageID, commonInfo)
@@ -514,6 +521,31 @@ func (h *Handler) runScheduledPackageAction(agents []*ent.Agent, event *ent.Sche
 		return failures == len(agents), fmt.Sprintf("%d computer(s) were asked to %s %s, %d request(s) failed", asked-failures, action, event.PackageName, failures)
 	}
 	return false, fmt.Sprintf("%d computer(s) were asked to %s %s", asked, action, event.PackageName)
+}
+
+// scheduledEventRepository returns the console's winget repository when the
+// package of a scheduled task is one of the tenant's library packages, so the
+// agents deploy it from there. An empty string leaves the choice of the source
+// to the agent, like the interactive deploys. The visibility rules are those of
+// the deploy searches: a package of another organization is not the tenant's
+func (h *Handler) scheduledEventRepository(packageID string, tenantID int) string {
+	if h.WinGetLibrary == nil || packageID == "" {
+		return ""
+	}
+	all, err := h.WinGetLibrary.List()
+	if err != nil {
+		log.Printf("[ERROR]: could not list the packages of the winget repository, reason: %v", err)
+		return ""
+	}
+	for _, p := range all {
+		if p.PackageIdentifier != packageID {
+			continue
+		}
+		if tenantID == -1 || p.VisibleTo([]int{tenantID}) {
+			return wingetrepo.SourceIdentifier
+		}
+	}
+	return ""
 }
 
 // runScheduledProfile asks every agent to run the tasks of the profile the
