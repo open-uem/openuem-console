@@ -556,6 +556,8 @@ ca:
     unsupported: "L'agent no admet actualitzacions de programari"
     result_counts: "%d actualitzats, %d fallits, %d ja actualitzats"
     nothing_to_update: "Res per actualitzar"
+    filter_by_status: "Filtra per estat d'actualització"
+    finished_with_failures: "Finalitzada amb errors"
   library:
     no_tenant: "La vista global de la consola no és una organització. Tria 'totes les organitzacions' o puja el paquet des d'una organització"
     invalid_scope: "La visibilitat seleccionada no és vàlida"

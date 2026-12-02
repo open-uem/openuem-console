@@ -59,6 +59,39 @@ func (m *Model) GetAllAgents(f filters.AgentFilter, c *partials.CommonInfo) ([]*
 	return agents, nil
 }
 
+// GetAllUpdateStatusAgents returns every agent of the organization or site whose
+// software update run status can be shown, with the nickname and OS filters of the
+// update status page applied. Their status is asked live, so the filtering by status
+// happens in the handler, after the agents have answered
+func (m *Model) GetAllUpdateStatusAgents(f filters.SoftwareUpdateStatusFilter, c *partials.CommonInfo) ([]*ent.Agent, error) {
+	// Info from agents waiting for admission won't be shown
+	siteID, err := strconv.Atoi(c.SiteID)
+	if err != nil {
+		return nil, err
+	}
+	tenantID, err := strconv.Atoi(c.TenantID)
+	if err != nil {
+		return nil, err
+	}
+
+	query := m.Client.Agent.Query().Where(agent.AgentStatusNEQ(agent.AgentStatusWaitingForAdmission))
+	if siteID == -1 {
+		query = query.Where(agent.HasSiteWith(site.HasTenantWith(tenant.ID(tenantID))))
+	} else {
+		query = query.Where(agent.HasSiteWith(site.ID(siteID), site.HasTenantWith(tenant.ID(tenantID))))
+	}
+
+	if len(f.Nickname) > 0 {
+		query = query.Where(agent.NicknameContainsFold(f.Nickname))
+	}
+
+	if len(f.OSVersions) > 0 {
+		query = query.Where(agent.OsIn(f.OSVersions...))
+	}
+
+	return query.All(context.Background())
+}
+
 func (m *Model) GetAgentsByPage(p partials.PaginationAndSort, f filters.AgentFilter, excludeWaitingForAdmissionAgents bool, c *partials.CommonInfo) ([]*ent.Agent, error) {
 	var err error
 	var agents []*ent.Agent

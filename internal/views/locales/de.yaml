@@ -556,6 +556,8 @@ de:
     unsupported: "Der Agent unterstützt keine Softwareupdates"
     result_counts: "%d aktualisiert, %d fehlgeschlagen, %d bereits aktuell"
     nothing_to_update: "Keine Updates verfügbar"
+    filter_by_status: "Nach Update-Status filtern"
+    finished_with_failures: "Mit Fehlern abgeschlossen"
   library:
     no_tenant: "Die globale Ansicht der Konsole ist keine Organisation. Wähle 'alle Organisationen', oder lade das Paket in einer Organisation hoch"
     invalid_scope: "Die ausgewählte Sichtbarkeit ist ungültig"

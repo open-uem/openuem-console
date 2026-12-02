@@ -556,6 +556,8 @@ en:
     unsupported: "The agent doesn't support software updates"
     result_counts: "%d updated, %d failed, %d already up to date"
     nothing_to_update: "Nothing to update"
+    filter_by_status: "Filter by update status"
+    finished_with_failures: "Finished with failures"
   library:
     no_tenant: "The console's global view is not an organization. Pick 'all organizations', or upload the package from an organization"
     invalid_scope: "The selected visibility isn't valid"

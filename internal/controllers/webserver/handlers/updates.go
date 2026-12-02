@@ -8,6 +8,7 @@ import (
 	"log"
 	"slices"
 	"strconv"
+	"strings"
 	"sync"
 	"time"
 
@@ -200,16 +201,34 @@ func (h *Handler) DeployUpdateStatus(c echo.Context) error {
 		p.SortOrder = "asc"
 	}
 
-	f := filters.AgentFilter{}
-	p.NItems, err = h.Model.CountAllAgents(f, true, commonInfo)
+	f, availableOSes, err := h.GetSoftwareUpdateStatusFilters(c)
 	if err != nil {
 		return RenderError(c, partials.ErrorMessage(err.Error(), true))
 	}
 
-	agents, err := h.Model.GetAgentsByPage(p, f, true, commonInfo)
+	// The status of the last update run is asked live, so the status filter, the sorting
+	// by status or last run and the pagination happen in memory, after the answers
+	agents, err := h.Model.GetAllUpdateStatusAgents(f, commonInfo)
 	if err != nil {
 		return RenderError(c, partials.ErrorMessage(err.Error(), true))
 	}
+
+	rows := h.updateStatuses(agents)
+
+	if len(f.Statuses) > 0 {
+		filtered := []deploy_views.UpdateStatusRow{}
+		for _, row := range rows {
+			if slices.Contains(f.Statuses, row.Status()) {
+				filtered = append(filtered, row)
+			}
+		}
+		rows = filtered
+	}
+
+	sortUpdateStatusRows(rows, p)
+
+	p.NItems = len(rows)
+	rows = pageOfUpdateStatusRows(rows, p)
 
 	refreshTime, err := h.Model.GetDefaultRefreshTime()
 	if err != nil {
@@ -217,8 +236,112 @@ func (h *Handler) DeployUpdateStatus(c echo.Context) error {
 		refreshTime = 5
 	}
 
-	rows := h.updateStatuses(agents)
-	return RenderView(c, deploy_views.DeployIndex("| Deploy", deploy_views.UpdateStatus(c, p, rows, refreshTime, itemsPerPage, commonInfo), commonInfo))
+	return RenderView(c, deploy_views.DeployIndex("| Deploy", deploy_views.UpdateStatus(c, p, f, availableOSes, rows, refreshTime, itemsPerPage, commonInfo), commonInfo))
+}
+
+// GetSoftwareUpdateStatusFilters reads the filters of the update status page from the
+// request and returns them together with the OSes of the computers of the scope
+func (h *Handler) GetSoftwareUpdateStatusFilters(c echo.Context) (filters.SoftwareUpdateStatusFilter, []string, error) {
+	f := filters.SoftwareUpdateStatusFilter{}
+
+	commonInfo, err := h.GetCommonInfo(c)
+	if err != nil {
+		return f, nil, err
+	}
+
+	f.Nickname = c.FormValue("filterByNickname")
+
+	// The available OSes are also the filter options, so the filtered OSes are read by
+	// index like the other pages do
+	availableOSes, err := h.Model.GetAgentsUsedOSes(commonInfo, filters.AgentFilter{Nickname: f.Nickname}, false)
+	if err != nil {
+		return f, nil, err
+	}
+	for index := range availableOSes {
+		value := c.FormValue(fmt.Sprintf("filterByAgentOS%d", index))
+		if value != "" {
+			f.OSVersions = append(f.OSVersions, value)
+		}
+	}
+
+	options := deploy_views.UpdateRunStatusOptions()
+	for index := range options {
+		value := c.FormValue(fmt.Sprintf("filterByStatus%d", index))
+		if value != "" && slices.Contains(options, value) {
+			f.Statuses = append(f.Statuses, value)
+		}
+	}
+
+	return f, availableOSes, nil
+}
+
+// updateStatusOrder sorts the statuses by the attention they need: the runs in progress
+// first, then the failures, and the runs that finished without failures last
+var updateStatusOrder = map[string]int{
+	deploy_views.UpdateRunStatusRunning:     0,
+	deploy_views.UpdateRunStatusFailed:      1,
+	deploy_views.UpdateRunStatusRequested:   2,
+	deploy_views.UpdateRunStatusQueued:      3,
+	deploy_views.UpdateRunStatusNever:       4,
+	deploy_views.UpdateRunStatusOffline:     5,
+	deploy_views.UpdateRunStatusUnsupported: 6,
+	deploy_views.UpdateRunStatusFinished:    7,
+}
+
+// sortUpdateStatusRows sorts the rows of the update status page in memory, because the
+// status and the time of the last run only exist once the agents have answered
+func sortUpdateStatusRows(rows []deploy_views.UpdateStatusRow, p partials.PaginationAndSort) {
+	statusOrder := func(row deploy_views.UpdateStatusRow) int {
+		if order, ok := updateStatusOrder[row.Status()]; ok {
+			return order
+		}
+		return len(updateStatusOrder)
+	}
+	lastRun := func(row deploy_views.UpdateStatusRow) time.Time {
+		if row.Run != nil {
+			return row.Run.Started
+		}
+		return time.Time{}
+	}
+
+	slices.SortStableFunc(rows, func(a, b deploy_views.UpdateStatusRow) int {
+		cmp := 0
+		switch p.SortBy {
+		case "os":
+			cmp = strings.Compare(a.OS, b.OS)
+		case "status":
+			cmp = statusOrder(a) - statusOrder(b)
+		case "lastrun":
+			cmp = lastRun(a).Compare(lastRun(b))
+		default:
+			cmp = strings.Compare(a.Nickname, b.Nickname)
+		}
+		if p.SortOrder == "desc" {
+			cmp = -cmp
+		}
+		// The nickname breaks the ties, so that the order of a page is stable
+		if cmp == 0 {
+			cmp = strings.Compare(a.Nickname, b.Nickname)
+		}
+		return cmp
+	})
+}
+
+// pageOfUpdateStatusRows returns the rows of the current page, the pagination of the
+// update statuses happens in memory
+func pageOfUpdateStatusRows(rows []deploy_views.UpdateStatusRow, p partials.PaginationAndSort) []deploy_views.UpdateStatusRow {
+	if p.PageSize <= 0 {
+		return rows
+	}
+	first := (p.CurrentPage - 1) * p.PageSize
+	if first < 0 || first >= len(rows) {
+		return []deploy_views.UpdateStatusRow{}
+	}
+	last := first + p.PageSize
+	if last > len(rows) {
+		last = len(rows)
+	}
+	return rows[first:last]
 }
 
 // updateStatuses asks the agents, concurrently, for the status of their last update run

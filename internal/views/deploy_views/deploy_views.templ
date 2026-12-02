@@ -509,7 +509,7 @@ templ UpdateAllRequested(c echo.Context, result UpdateAllResult, commonInfo *par
 	</main>
 }
 
-templ UpdateStatus(c echo.Context, p partials.PaginationAndSort, rows []UpdateStatusRow, refreshTime int, itemsPerPage int, commonInfo *partials.CommonInfo) {
+templ UpdateStatus(c echo.Context, p partials.PaginationAndSort, f filters.SoftwareUpdateStatusFilter, availableOSes []string, rows []UpdateStatusRow, refreshTime int, itemsPerPage int, commonInfo *partials.CommonInfo) {
 	<title>OpenUEM | { i18n.T(ctx, "Deploy") } | { i18n.T(ctx, actionTitle(TabUpdateStatus)) } </title>
 	@partials.Header(c, []partials.Breadcrumb{{Title: i18n.T(ctx, "Deploy"), Url: string(templ.URL(partials.GetNavigationUrl(commonInfo, "/deploy")))}, {Title: i18n.T(ctx, actionTitle(TabUpdateStatus)), Url: string(templ.URL(partials.GetNavigationUrl(commonInfo, actionPath(TabUpdateStatus))))}}, commonInfo)
 	<main class="grid flex-1 items-start gap-4 p-4 sm:px-6 sm:py-0 md:gap-8">
@@ -529,6 +529,11 @@ templ UpdateStatus(c echo.Context, p partials.PaginationAndSort, rows []UpdateSt
 						</div>
 					</div>
 					<div class="uk-card-body">
+						<div class="flex justify-between mt-8">
+							@filters.ClearFilters(string(templ.URL(partials.GetNavigationUrl(commonInfo, actionPath(TabUpdateStatus)))), "#main", "outerHTML", func() bool {
+								return f.Nickname == "" && len(f.OSVersions) == 0 && len(f.Statuses) == 0
+							})
+						</div>
 						if len(rows) == 0 {
 							<p class="uk-text-small uk-text-muted">{ i18n.T(ctx, "agents.no_agents") }</p>
 						} else {
@@ -539,11 +544,33 @@ templ UpdateStatus(c echo.Context, p partials.PaginationAndSort, rows []UpdateSt
 											<div class="flex gap-1 items-center">
 												<span>{ i18n.T(ctx, "agents.nickname") }</span>
 												@partials.SortByColumnIcon(c, p, i18n.T(ctx, "agents.nickname"), "nickname", "alpha", "#main", "outerHTML", "get")
+												@filters.FilterByText(c, p, "Nickname", f.Nickname, "agents.filter_by_nickname", "#main", "outerHTML")
 											</div>
 										</th>
-										<th>{ i18n.T(ctx, "agents.os") }</th>
-										<th>{ i18n.T(ctx, "Status") }</th>
-										<th>{ i18n.T(ctx, "updatestatus.last_run") }</th>
+										<th>
+											<div class="flex gap-1 items-center">
+												<span>{ i18n.T(ctx, "agents.os") }</span>
+												@partials.SortByColumnIcon(c, p, i18n.T(ctx, "agents.os"), "os", "alpha", "#main", "outerHTML", "get")
+												@filters.FilterByOptions(c, p, "AgentOS", "agents.filter_by_agent_os", availableOSes, f.OSVersions, "#main", "outerHTML", false, func() bool {
+													return len(f.OSVersions) == 0
+												})
+											</div>
+										</th>
+										<th>
+											<div class="flex gap-1 items-center">
+												<span>{ i18n.T(ctx, "Status") }</span>
+												@partials.SortByColumnIcon(c, p, i18n.T(ctx, "Status"), "status", "alpha", "#main", "outerHTML", "get")
+												@filters.FilterByOptions(c, p, "Status", "updatestatus.filter_by_status", UpdateRunStatusOptions(), f.Statuses, "#main", "outerHTML", true, func() bool {
+													return len(f.Statuses) == 0
+												})
+											</div>
+										</th>
+										<th>
+											<div class="flex gap-1 items-center">
+												<span>{ i18n.T(ctx, "updatestatus.last_run") }</span>
+												@partials.SortByColumnIcon(c, p, i18n.T(ctx, "updatestatus.last_run"), "lastrun", "time", "#main", "outerHTML", "get")
+											</div>
+										</th>
 										<th>{ i18n.T(ctx, "updatestatus.result") }</th>
 									</tr>
 								</thead>
@@ -594,23 +621,27 @@ templ UpdateStatus(c echo.Context, p partials.PaginationAndSort, rows []UpdateSt
 }
 
 templ updateStatusLabel(row UpdateStatusRow) {
-	switch  {
-		case row.Run.Running():
-			<span class="text-blue-600">{ i18n.T(ctx, "updatestatus.running", len(row.Run.Results), row.Run.Total) }</span>
-		case !row.Reachable && row.Online:
-			<span class="uk-text-muted">{ i18n.T(ctx, "updatestatus.unsupported") }</span>
-		case !row.Reachable && row.Queued:
-			<span class="text-orange-600">{ i18n.T(ctx, "updatestatus.queued") }</span>
-		case !row.Reachable:
-			<span class="uk-text-muted">{ i18n.T(ctx, "updatestatus.offline") }</span>
-		case row.Queued:
-			<span class="text-blue-600">{ i18n.T(ctx, "updatestatus.queued_online") }</span>
-		case row.Run == nil:
-			<span class="uk-text-muted">{ i18n.T(ctx, "updatestatus.never") }</span>
-		case row.Run.Error != "":
+	switch row.Status() {
+	case UpdateRunStatusRunning:
+		<span class="text-blue-600">{ i18n.T(ctx, "updatestatus.running", len(row.Run.Results), row.Run.Total) }</span>
+	case UpdateRunStatusUnsupported:
+		<span class="uk-text-muted">{ i18n.T(ctx, "updatestatus.unsupported") }</span>
+	case UpdateRunStatusQueued:
+		<span class="text-orange-600">{ i18n.T(ctx, "updatestatus.queued") }</span>
+	case UpdateRunStatusOffline:
+		<span class="uk-text-muted">{ i18n.T(ctx, "updatestatus.offline") }</span>
+	case UpdateRunStatusRequested:
+		<span class="text-blue-600">{ i18n.T(ctx, "updatestatus.queued_online") }</span>
+	case UpdateRunStatusNever:
+		<span class="uk-text-muted">{ i18n.T(ctx, "updatestatus.never") }</span>
+	case UpdateRunStatusFailed:
+		if row.HasUpdateRunFailures() {
 			<span class="text-red-600">{ i18n.T(ctx, "updatestatus.failed", row.Run.Error) }</span>
-		default:
-			<span class="text-green-600">{ i18n.T(ctx, "updatestatus.finished") }</span>
+		} else {
+			<span class="text-red-600">{ i18n.T(ctx, "updatestatus.finished_with_failures") }</span>
+		}
+	default:
+		<span class="text-green-600">{ i18n.T(ctx, "updatestatus.finished") }</span>
 	}
 }
 

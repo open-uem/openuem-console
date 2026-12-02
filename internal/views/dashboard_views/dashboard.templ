@@ -169,8 +169,8 @@ templ Dashboard(c echo.Context, data DashboardData, commonInfo *partials.CommonI
 							<th class="!align-middle">{ i18n.T(ctx, "dashboard.needs_software_updates") }</th>
 							<td class="!align-middle text-center">
 								<a
-									href={ templ.URL(partials.GetNavigationUrl(commonInfo, "/deploy/updatestatus")) }
-									hx-get={ string(templ.URL(partials.GetNavigationUrl(commonInfo, "/deploy/updatestatus"))) }
+									href={ templ.URL(partials.GetNavigationUrl(commonInfo, "/deploy/updatestatus?filterByStatus0=updatestatus.failed")) }
+									hx-get={ string(templ.URL(partials.GetNavigationUrl(commonInfo, "/deploy/updatestatus?filterByStatus0=updatestatus.failed"))) }
 									hx-target="#main"
 									hx-swap="outerHTML"
 									hx-push-url="true"

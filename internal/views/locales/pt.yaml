@@ -556,6 +556,8 @@ pt:
     unsupported: "O agente não suporta atualizações de software"
     result_counts: "%d atualizados, %d falhados, %d já atualizados"
     nothing_to_update: "Nada para atualizar"
+    filter_by_status: "Filtrar pelo status de atualização"
+    finished_with_failures: "Concluída com falhas"
   library:
     no_tenant: "A vista global da consola não é uma organização. Escolha 'todas as organizações' ou carregue o pacote a partir de uma organização"
     invalid_scope: "A visibilidade selecionada não é válida"

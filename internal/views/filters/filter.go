@@ -97,6 +97,15 @@ type SystemUpdatesFilter struct {
 	PendingUpdateOptions []string
 }
 
+// SoftwareUpdateStatusFilter holds the filters of the Deploy update status page. The
+// nickname and OS filters are applied to the database query, the update run statuses
+// are compared with the live status of every computer in the handler
+type SoftwareUpdateStatusFilter struct {
+	Nickname   string
+	OSVersions []string
+	Statuses   []string
+}
+
 type CertificateFilter struct {
 	Serial      string
 	TypeOptions []string

@@ -115,6 +115,66 @@ type UpdateStatusRow struct {
 	Run    *openuem_nats.UpdateRun
 }
 
+// Statuses a computer's software update runs can have. The values are also the
+// translation keys shown on the update status page and the values of its status filter
+const (
+	UpdateRunStatusFinished    = "updatestatus.finished"
+	UpdateRunStatusFailed      = "updatestatus.failed"
+	UpdateRunStatusRunning     = "updatestatus.running"
+	UpdateRunStatusRequested   = "updatestatus.queued_online"
+	UpdateRunStatusQueued      = "updatestatus.queued"
+	UpdateRunStatusNever       = "updatestatus.never"
+	UpdateRunStatusOffline     = "updatestatus.offline"
+	UpdateRunStatusUnsupported = "updatestatus.unsupported"
+)
+
+// UpdateRunStatusOptions returns the statuses the update status page can be filtered by
+func UpdateRunStatusOptions() []string {
+	return []string{
+		UpdateRunStatusFinished,
+		UpdateRunStatusFailed,
+		UpdateRunStatusRunning,
+		UpdateRunStatusRequested,
+		UpdateRunStatusQueued,
+		UpdateRunStatusNever,
+		UpdateRunStatusOffline,
+		UpdateRunStatusUnsupported,
+	}
+}
+
+// Status classifies the software update runs of a computer, like the dashboard's update
+// run chart does: a run that ended with an error or with packages that failed to update
+// counts as failed. The value is also the translation key of the status
+func (row UpdateStatusRow) Status() string {
+	switch {
+	case row.Run.Running():
+		return UpdateRunStatusRunning
+	case !row.Reachable && row.Online:
+		return UpdateRunStatusUnsupported
+	case !row.Reachable && row.Queued:
+		return UpdateRunStatusQueued
+	case !row.Reachable:
+		return UpdateRunStatusOffline
+	case row.Queued:
+		return UpdateRunStatusRequested
+	case row.Run == nil:
+		return UpdateRunStatusNever
+	case row.Run.Error != "":
+		return UpdateRunStatusFailed
+	default:
+		if _, _, failed := row.Run.Counts(); failed > 0 {
+			return UpdateRunStatusFailed
+		}
+		return UpdateRunStatusFinished
+	}
+}
+
+// HasUpdateRunFailures reports if the run of the row ended with an error message,
+// and not only with packages that failed to update
+func (row UpdateStatusRow) HasUpdateRunFailures() bool {
+	return row.Run != nil && row.Run.Error != ""
+}
+
 // updateRunCounts describes how many packages of a run were updated, failed or were up to date
 func updateRunCounts(ctx context.Context, run *openuem_nats.UpdateRun) string {
 	updated, upToDate, failed := run.Counts()
