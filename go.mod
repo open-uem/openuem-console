@@ -15,6 +15,7 @@ require (
 	github.com/dimmerz92/go-icons v0.77.0
 	github.com/go-co-op/gocron/v2 v2.23.2
 	github.com/go-echarts/go-echarts/v2 v2.7.3
+	github.com/go-ldap/ldap/v3 v3.4.8
 	github.com/go-passwd/validator v0.0.0-20260318170815-401bc6bbbc9a
 	github.com/go-playground/form/v4 v4.5.1
 	github.com/go-playground/validator/v10 v10.30.6
@@ -56,6 +57,7 @@ require (
 
 require (
 	ariga.io/atlas v1.4.0 // indirect
+	github.com/Azure/go-ntlmssp v0.0.0-20221128193559-754e69321358 // indirect
 	github.com/a-h/parse v0.0.42 // indirect
 	github.com/agext/levenshtein v1.2.3 // indirect
 	github.com/andybalholm/brotli v1.3.0 // indirect
@@ -76,6 +78,7 @@ require (
 	github.com/fatih/color v1.19.0 // indirect
 	github.com/fsnotify/fsnotify v1.10.1 // indirect
 	github.com/gabriel-vasile/mimetype v1.4.16 // indirect
+	github.com/go-asn1-ber/asn1-ber v1.5.5 // indirect
 	github.com/go-jose/go-jose/v4 v4.1.9 // indirect
 	github.com/go-openapi/inflect v1.0.1 // indirect
 	github.com/go-playground/locales v0.14.2 // indirect
@@ -138,3 +141,5 @@ require (
 )
 
 tool github.com/a-h/templ/cmd/templ
+
+replace github.com/open-uem/ent => github.com/Devority/ent v0.0.0-20261203191859-72601ae2ccbf
