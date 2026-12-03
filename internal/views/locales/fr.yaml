@@ -225,9 +225,11 @@ fr:
     have_been_admitted: "Les agents ont été admis et peuvent maintenant être gérés depuis OpenUEM"
     have_been_enabled: "Les agents ont été activés"
     have_been_disabled: "Les agents ont été désactivés"
+    have_been_deleted: "Les agents ont été supprimés"
     some_could_not_be_admitted: "Certains agents n'ont pas pu être admis, vérifiez les journaux de la console"
     some_could_not_be_enabled: "Certains agents n'ont pas pu être activés, vérifiez les journaux de la console"
     some_could_not_be_disabled: "Certains agents n'ont pas pu être désactivés, vérifiez les journaux de la console"
+    some_could_not_be_deleted: "Certains agents n'ont pas pu être supprimés, vérifiez les journaux de la console"
     has_been_restarted: "Une demande de redémarrage de l'agent a été envoyée"
     certs_regenerated: "Une demande a été faite pour régénérer le certificat de cet agent"
     confirm_delete: "Êtes-vous sûr de vouloir supprimer cet agent et toutes les informations qui lui sont associées ? Notez que cette action est irréversible et considérée comme destructive"
@@ -534,6 +536,7 @@ fr:
     agents_admit: "Êtes-vous sûr de vouloir autoriser ces agents ? En faisant cela, ces agents peuvent être gérés depuis OpenUEM et leurs informations apparaîtront dans les différentes vues disponibles"
     agents_enable: "Êtes-vous sûr de vouloir activer ces agents ?"
     agents_disable: "Êtes-vous sûr de vouloir désactiver ces agents ? Ces agents ne signaleront plus d'informations tant que vous ne les aurez pas réactivés"
+    agents_delete: "Êtes-vous sûr de vouloir supprimer ces agents ? Cette action est irréversible"
   forms:
     required: "Ce champ ne peut pas être vide"
   login:

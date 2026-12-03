@@ -225,9 +225,11 @@ es:
     have_been_admitted: "Los agentes han sido admitidos y ya pueden ser gestionados desde OpenUEM"
     have_been_enabled: "Los agentes han sido activados"
     have_been_disabled: "Los agentes han sido desactivados"
+    have_been_deleted: "Los agentes han sido eliminados"
     some_could_not_be_admitted: "Algunos agentes no pudieron ser admitidos, compruebe los logs de la consola"
     some_could_not_be_enabled: "Algunos agentes no pudieron ser activados, compruebe los logs de la consola"
     some_could_not_be_disabled: "Algunos agentes no pudieron ser desactivados, compruebe los logs de la consola"
+    some_could_not_be_deleted: "Algunos agentes no pudieron ser eliminados, revise los logs de la consola"
     has_been_restarted: "Se ha enviado una petición para reiniciar el agente"
     certs_regenerated: "Se ha creado una solicitud para generar nuevamente el certificado de este agente"
     confirm_delete: "¿Está seguro de que desea borrar este agente y toda su información asociada? Tenga en cuenta que esta acción es irreversible y se considera destructiva"
@@ -534,6 +536,7 @@ es:
     agents_admit: "¿Está seguro de que quiere admitir estos agentes? Al admitir los agentes se podrán gestionar desde OpenUEM y su información aparecerá en las distintas vistas"
     agents_enable: "¿Está seguro de que quiere activar estos agentes?"
     agents_disable: "¿Está seguro de que quiere desactivar estos agentes? Los agentes no enviarán más información hasta que vuelvan a ser activados"
+    agents_delete: "¿Está seguro de que desea eliminar estos agentes? Esta acción no se puede deshacer"
   forms:
     required: "Este campo no puede estar vacío"
   login:

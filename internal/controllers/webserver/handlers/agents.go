@@ -562,6 +562,58 @@ func (h *Handler) AgentsDisable(c echo.Context) error {
 	return RenderConfirm(c, partials.ConfirmDisableAgents(c, commonInfo))
 }
 
+func (h *Handler) AgentsDelete(c echo.Context) error {
+	errorsFound := false
+
+	commonInfo, err := h.GetCommonInfo(c)
+	if err != nil {
+		return err
+	}
+
+	if c.Request().Method == "POST" {
+		agents := c.FormValue("agents")
+		deleteAction := c.FormValue("agent-delete-action")
+
+		for agentId := range strings.SplitSeq(agents, ",") {
+			if agentId == "" {
+				continue
+			}
+
+			if deleteAction == "delete-and-uninstall" || deleteAction == "keep-and-uninstall" {
+				if h.NATSConnection == nil || !h.NATSConnection.IsConnected() {
+					log.Println("[ERROR]: ", i18n.T(c.Request().Context(), "nats.not_connected"))
+					errorsFound = true
+					continue
+				}
+
+				ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+				if _, err := h.JetStream.Publish(ctx, "agent.uninstall."+agentId, nil); err != nil {
+					cancel()
+					log.Println("[ERROR]: ", err.Error())
+					errorsFound = true
+					continue
+				}
+				cancel()
+			}
+
+			if deleteAction == "delete-and-uninstall" || deleteAction == "delete-and-keep" {
+				if err := h.Model.DeleteAgent(agentId, commonInfo); err != nil {
+					log.Println("[ERROR]: ", err.Error())
+					errorsFound = true
+					continue
+				}
+			}
+		}
+
+		if errorsFound {
+			return h.ListAgents(c, "", i18n.T(c.Request().Context(), "agents.some_could_not_be_deleted"), true)
+		}
+		return h.ListAgents(c, i18n.T(c.Request().Context(), "agents.have_been_deleted"), "", true)
+	}
+
+	return RenderConfirm(c, partials.ConfirmDeleteAgents(c, commonInfo))
+}
+
 func (h *Handler) AgentAdmit(c echo.Context) error {
 	var err error
 

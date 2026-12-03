@@ -225,9 +225,11 @@ no:
     have_been_admitted: "Agentene har blitt godkjent og kan nå administreres fra OpenUEM"
     have_been_enabled: "Agentene har blitt aktivert"
     have_been_disabled: "Agentene har blitt deaktivert"
+    have_been_deleted: "Agentene er slettet"
     some_could_not_be_admitted: "Noen agenter kunne ikke godkjennes, sjekk konsollloggene"
     some_could_not_be_enabled: "Noen agenter kunne ikke aktiveres, sjekk konsollloggene"
     some_could_not_be_disabled: "Noen agenter kunne ikke deaktiveres, sjekk konsollloggene"
+    some_could_not_be_deleted: "Noen agenter kunne ikke slettes, sjekk konsolloggene"
     has_been_restarted: "En forespørsel om å starte agenten på nytt er sendt"
     certs_regenerated: "En forespørsel om å generere agentens sertifikat på nytt er sendt"
     confirm_delete: "Er du sikker på at du vil slette denne agenten og all tilknyttet informasjon? Merk at denne handlingen er irreversibel og anses som destruktiv"
@@ -534,6 +536,7 @@ no:
     agents_admit: "Er du sikker på at du vil gi tilgang til disse agentene? Ved å gjøre dette kan disse agentene administreres fra OpenUEM og informasjonen deres vil vises i de ulike tilgjengelige visningene"
     agents_enable: "Er du sikker på at du vil aktivere disse agentene?"
     agents_disable: "Er du sikker på at du vil deaktivere disse agentene? Disse agentene vil ikke rapportere mer informasjon før du aktiverer dem igjen"
+    agents_delete: "Er du sikker på at du vil slette disse agentene? Denne handlingen kan ikke angres"
   forms:
     required: "Dette feltet kan ikke være tomt"
   login:
