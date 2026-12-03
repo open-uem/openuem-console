@@ -138,3 +138,5 @@ require (
 )
 
 tool github.com/a-h/templ/cmd/templ
+
+replace github.com/open-uem/ent => github.com/Devority/ent v0.0.0-20261107111536-a05954c2d7ec

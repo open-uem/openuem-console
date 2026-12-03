@@ -1202,6 +1202,12 @@ cs:
     clone_profile: "Klonovat profil"
     clone_task: "Klonovat úlohu"
   tasks:
+    archive_report: "Archivovat report"
+    unarchive_report: "Obnovit report z archivu"
+    show_archived: "Zobrazit archivované"
+    hide_archived: "Skrýt archivované"
+    report_archived: "Report byl archivován"
+    report_unarchived: "Report byl obnoven z archivu"
     description: "Úlohy vám umožňují automaticky provádět akce na koncových bodech (instalovat balíčky, odinstalovávat balíčky, upravovat registr, spravovat balíčky MSI...), které budou spouštěny agenty OpenUEM"
     choose_task_type: "Zvolte typ úlohy"
     choose_task_subtype: "Zvolte podtyp úlohy"
