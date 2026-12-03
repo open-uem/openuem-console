@@ -225,9 +225,11 @@ de:
     have_been_admitted: "Die Agenten wurden zugelassen und können jetzt von OpenUEM verwaltet werden"
     have_been_enabled: "Die Agenten wurden aktiviert"
     have_been_disabled: "Die Agenten wurden deaktiviert"
+    have_been_deleted: "Die Agenten wurden gelöscht"
     some_could_not_be_admitted: "Einige Agenten konnten nicht zugelassen werden, überprüfen Sie die Konsolen-Logs"
     some_could_not_be_enabled: "Einige Agenten konnten nicht aktiviert werden, überprüfen Sie die Konsolen-Logs"
     some_could_not_be_disabled: "Einige Agenten konnten nicht deaktiviert werden, überprüfen Sie die Konsolen-Logs"
+    some_could_not_be_deleted: "Einige Agenten konnten nicht gelöscht werden, prüfen Sie die Konsolenprotokolle"
     has_been_restarted: "Eine Anfrage zum Neustart des Agents wurde gesendet"
     certs_regenerated: "Eine Anfrage zur erneuten Generierung des Agent-Zertifikats wurde gestellt"
     confirm_delete: "Sind Sie sicher, dass Sie diesen Agent und alle zugehörigen Informationen löschen möchten? Beachten Sie, dass diese Aktion irreversibel und destruktiv ist"
@@ -534,6 +536,7 @@ de:
     agents_admit: "Sind Sie sicher, dass Sie diesen Agenten Zulassung gewähren möchten? Dadurch können diese Agenten von OpenUEM verwaltet werden und ihre Informationen werden in den verschiedenen verfügbaren Ansichten angezeigt"
     agents_enable: "Sind Sie sicher, dass Sie diese Agenten aktivieren möchten?"
     agents_disable: "Sind Sie sicher, dass Sie diese Agenten deaktivieren möchten? Diese Agenten werden keine weiteren Informationen melden, bis Sie sie wieder aktivieren"
+    agents_delete: "Sind Sie sicher, dass Sie diese Agenten löschen möchten? Diese Aktion kann nicht rückgängig gemacht werden"
   forms:
     required: "Dieses Feld kann nicht leer sein"
   login:

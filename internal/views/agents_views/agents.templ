@@ -70,6 +70,7 @@ templ Agents(c echo.Context, p partials.PaginationAndSort, f filters.AgentFilter
 												remove @disabled from #admit-all-button
 												remove @disabled from #enable-all-button
 												remove @disabled from #disable-all-button
+												remove @disabled from #delete-all-button
 												
 											end`, f.SelectedAllAgents, p.NItems, p.NItems) }
 						>
@@ -93,6 +94,7 @@ templ Agents(c echo.Context, p partials.PaginationAndSort, f filters.AgentFilter
 										add @disabled to #admit-all-button
 										add @disabled to #enable-all-button
 										add @disabled to #disable-all-button
+												add @disabled to #delete-all-button
 									end"
 						>
 							{ i18n.T(ctx, "DeselectAll") }
@@ -147,6 +149,22 @@ templ Agents(c echo.Context, p partials.PaginationAndSort, f filters.AgentFilter
 								<div class="flex items-center gap-2">
 									<uk-icon hx-history="false" icon="monitor-off" custom-class="h-5 w-5" uk-cloack></uk-icon>
 									{ i18n.T(ctx, "Disable") }
+								</div>
+							</button>
+							<button
+								id="delete-all-button"
+								title={ i18n.T(ctx, "Delete") }
+								type="button"
+								class="uk-button uk-button-danger"
+								hx-get={ string(templ.URL(partials.GetNavigationUrl(commonInfo, "/agents/delete"))) }
+								hx-push-url="false"
+								hx-target="#main"
+								hx-swap="outerHTML"
+								disabled?={ f.SelectedItems == 0 }
+							>
+								<div class="flex items-center gap-2">
+									<uk-icon hx-history="false" icon="trash-2" custom-class="h-5 w-5" uk-cloack></uk-icon>
+									{ i18n.T(ctx, "Delete") }
 								</div>
 							</button>
 						</form>
@@ -249,10 +267,12 @@ templ AgentsTableHead(c echo.Context, p partials.PaginationAndSort, f filters.Ag
 							add @disabled to #admit-all-button
 							add @disabled to #enable-all-button
 							add @disabled to #disable-all-button
+												add @disabled to #delete-all-button
 						else
 							remove @disabled from #admit-all-button
 							remove @disabled from #enable-all-button
 							remove @disabled from #disable-all-button
+												remove @disabled from #delete-all-button
 						end
 					"
 				/>
@@ -365,10 +385,12 @@ templ AgentsTableBody(p partials.PaginationAndSort, agents []*ent.Agent, tags []
 								remove @disabled from #admit-all-button
 								remove @disabled from #enable-all-button
 								remove @disabled from #disable-all-button
+												remove @disabled from #delete-all-button
 							else
 								add @disabled to #admit-all-button
 								add @disabled to #enable-all-button
 								add @disabled to #disable-all-button
+												add @disabled to #delete-all-button
 							end
 
 							if #check-all-in-page.checked is true and me.checked is false then

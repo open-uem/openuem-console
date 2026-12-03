@@ -225,9 +225,11 @@ ca:
     have_been_admitted: "Els agents han estat admesos i ara es poden gestionar des de l'OpenUEM"
     have_been_enabled: "S'han habilitat els agents"
     have_been_disabled: "Els agents han estat inhabilitats"
+    have_been_deleted: "Els agents han estat eliminats"
     some_could_not_be_admitted: "Alguns agents no s'han pogut admetre, comproveu els registres de la consola"
     some_could_not_be_enabled: "Alguns agents no s'han pogut activar, comproveu els registres de la consola"
     some_could_not_be_disabled: "Alguns agents no s'han pogut desactivar, comproveu els registres de la consola"
+    some_could_not_be_deleted: "Alguns agents no s'han pogut eliminar, reviseu els registres de la consola"
     has_been_restarted: "S'ha enviat una sol·licitud per reiniciar l'agent"
     certs_regenerated: "S'ha fet una sol·licitud per generar de nou el certificat d'aquest agent"
     confirm_delete: "Esteu segur que voleu suprimir aquest agent i tota la informació associada? Tingueu en compte que aquesta acció és irreversible i es considera destructiva"
@@ -534,6 +536,7 @@ ca:
     agents_admit: "Esteu segur que voleu donar l'admissió a aquests agents? D'aquesta manera, aquests agents es poden gestionar des d'OpenUEM i la seva informació es mostrarà en les diferents vistes disponibles"
     agents_enable: "Esteu segur que voleu activar aquests agents?"
     agents_disable: "Esteu segur que voleu desactivar aquests agents? Aquests agents no informaran de més informació fins que els tornis a habilitar"
+    agents_delete: "Esteu segur que voleu eliminar aquests agents? Aquesta acció no es pot desfer"
   forms:
     required: "Aquest camp no pot estar buit"
   login:
