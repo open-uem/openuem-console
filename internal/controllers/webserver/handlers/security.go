@@ -1,8 +1,11 @@
 package handlers
 
 import (
+	"encoding/json"
 	"fmt"
 	"log"
+	"strings"
+	"time"
 
 	"github.com/invopop/ctxi18n/i18n"
 	"github.com/labstack/echo/v4"
@@ -161,11 +164,27 @@ func (h *Handler) ListLatestUpdates(c echo.Context) error {
 		return RenderView(c, security_views.SecurityIndex("| Security", partials.Error(c, err.Error(), "Security", partials.GetNavigationUrl(commonInfo, "/security"), commonInfo), commonInfo))
 	}
 
-	if c.Request().Method == "POST" {
-		return RenderView(c, security_views.LatestUpdates(c, p, agent, updates, itemsPerPage, commonInfo))
+	pendingUpdates, err := h.Model.GetPendingUpdates(agentId, commonInfo)
+	if err != nil {
+		return RenderView(c, security_views.SecurityIndex("| Security", partials.Error(c, err.Error(), "Security", partials.GetNavigationUrl(commonInfo, "/security"), commonInfo), commonInfo))
 	}
 
-	return RenderView(c, security_views.SecurityIndex("| Security", security_views.LatestUpdates(c, p, agent, updates, itemsPerPage, commonInfo), commonInfo))
+	installs, err := h.Model.GetWindowsUpdateInstalls(agentId, commonInfo)
+	if err != nil {
+		return RenderView(c, security_views.SecurityIndex("| Security", partials.Error(c, err.Error(), "Security", partials.GetNavigationUrl(commonInfo, "/security"), commonInfo), commonInfo))
+	}
+
+	rebootRequired, err := h.Model.IsRebootRequiredForAgent(agentId)
+	if err != nil {
+		log.Println("[ERROR]: could not get reboot required status from database")
+		rebootRequired = false
+	}
+
+	if c.Request().Method == "POST" {
+		return RenderView(c, security_views.LatestUpdates(c, p, agent, updates, pendingUpdates, installs, rebootRequired, itemsPerPage, commonInfo))
+	}
+
+	return RenderView(c, security_views.SecurityIndex("| Security", security_views.LatestUpdates(c, p, agent, updates, pendingUpdates, installs, rebootRequired, itemsPerPage, commonInfo), commonInfo))
 }
 
 func (h *Handler) GetEDRFilters(c echo.Context) (*filters.AgentFilter, error) {
@@ -290,4 +309,66 @@ func (h *Handler) GetSystemUpdatesFilters(c echo.Context) (*filters.AgentFilter,
 	f.UpdateStatus = filteredUpdateStatus
 
 	return &f, availableOSes, availableUpdateStatus, err
+}
+
+// WUScanUpdates asks the agent to run an online Windows Update scan and report back
+func (h *Handler) WUScanUpdates(c echo.Context) error {
+	agentId := c.Param("uuid")
+	if agentId == "" {
+		return RenderError(c, partials.ErrorMessage(i18n.T(c.Request().Context(), "agents.no_empty_id"), false))
+	}
+
+	if h.NATSConnection == nil || !h.NATSConnection.IsConnected() {
+		return RenderError(c, partials.ErrorMessage(i18n.T(c.Request().Context(), "nats.not_connected"), false))
+	}
+
+	if _, err := h.NATSConnection.Request("agent.wu_scan."+agentId, nil, time.Duration(h.NATSTimeout)*time.Second); err != nil {
+		return RenderError(c, partials.ErrorMessage(i18n.T(c.Request().Context(), "nats.request_error", err.Error()), true))
+	}
+
+	return RenderSuccess(c, partials.SuccessMessage(i18n.T(c.Request().Context(), "pending_updates.scan_started")))
+}
+
+// WUInstallUpdates asks the agent to download and install the selected Windows updates
+func (h *Handler) WUInstallUpdates(c echo.Context) error {
+	agentId := c.Param("uuid")
+	if agentId == "" {
+		return RenderError(c, partials.ErrorMessage(i18n.T(c.Request().Context(), "agents.no_empty_id"), false))
+	}
+
+	if h.NATSConnection == nil || !h.NATSConnection.IsConnected() {
+		return RenderError(c, partials.ErrorMessage(i18n.T(c.Request().Context(), "nats.not_connected"), false))
+	}
+
+	action := openuem_nats.WindowsUpdateInstallAction{
+		AgentID: agentId,
+		When:    time.Now(),
+	}
+
+	if c.FormValue("installAll") == "" {
+		if err := c.Request().ParseForm(); err != nil {
+			return RenderError(c, partials.ErrorMessage(i18n.T(c.Request().Context(), "pending_updates.install_could_not_parse"), false))
+		}
+		action.UpdateIDs = c.Request().Form["updateIds"]
+		if len(action.UpdateIDs) == 0 {
+			return RenderError(c, partials.ErrorMessage(i18n.T(c.Request().Context(), "pending_updates.install_no_selection"), false))
+		}
+	}
+
+	data, err := json.Marshal(action)
+	if err != nil {
+		log.Printf("[ERROR]: could not marshall the Windows Update install request, reason: %v\n", err)
+		return RenderError(c, partials.ErrorMessage(i18n.T(c.Request().Context(), "pending_updates.install_could_not_marshal"), false))
+	}
+
+	response, err := h.NATSConnection.Request("agent.wu_install."+agentId, data, time.Duration(h.NATSTimeout)*time.Second)
+	if err != nil {
+		return RenderError(c, partials.ErrorMessage(i18n.T(c.Request().Context(), "nats.request_error", err.Error()), true))
+	}
+
+	if strings.HasPrefix(string(response.Data), "error") {
+		return RenderError(c, partials.ErrorMessage(i18n.T(c.Request().Context(), "pending_updates.install_agent_error", string(response.Data)), false))
+	}
+
+	return RenderSuccess(c, partials.SuccessMessage(i18n.T(c.Request().Context(), "pending_updates.install_started")))
 }
