@@ -216,6 +216,48 @@ templ Overview(c echo.Context, p partials.PaginationAndSort, agent *ent.Agent, h
 								<td class="!align-middle">{ agent.IP }</td>
 							</tr>
 							<tr>
+								<th>{ i18n.T(ctx, "WAN IP Address") }</th>
+								if agent.Wan != "" {
+									<td class="!align-middle">{ agent.Wan }</td>
+								} else {
+									<td class="!align-middle">{ i18n.T(ctx, "Unknown") }</td>
+								}
+							</tr>
+							<tr>
+								<th>{ i18n.T(ctx, "firewall.title") }</th>
+								if agent.Edges.Firewall != nil && agent.Edges.Firewall.Name != "" {
+									<td class="!align-middle">
+										<div class="flex gap-1 items-center">
+											if agent.Edges.Firewall.IsActive {
+												<uk-icon hx-history="false" icon="shield-check" custom-class="h-5 w-5 text-green-600" uk-cloack></uk-icon>
+											} else {
+												<uk-icon hx-history="false" icon="shield-x" custom-class="h-5 w-5 text-red-600" uk-cloack></uk-icon>
+											}
+											<span>{ agent.Edges.Firewall.Name }</span>
+										</div>
+									</td>
+								} else {
+									<td class="!align-middle">{ i18n.T(ctx, "Unknown") }</td>
+								}
+							</tr>
+							<tr>
+								<th>{ i18n.T(ctx, "tpm.title") }</th>
+								if agent.Edges.Tpm != nil && agent.Edges.Tpm.IsPresent {
+									<td class="!align-middle">
+										<div class="flex gap-1 items-center">
+											if agent.Edges.Tpm.IsEnabled && agent.Edges.Tpm.IsActivated {
+												<uk-icon hx-history="false" icon="shield-check" custom-class="h-5 w-5 text-green-600" uk-cloack></uk-icon>
+											} else {
+												<uk-icon hx-history="false" icon="shield-alert" custom-class="h-5 w-5 text-orange-500" uk-cloack></uk-icon>
+											}
+											<span>{ agent.Edges.Tpm.Version }</span>
+										</div>
+									</td>
+								} else {
+									<td class="!align-middle">{ i18n.T(ctx, "Unknown") }</td>
+								}
+							</tr>
+							<tr>
 								<th>{ i18n.T(ctx, "antivirus.updated") }</th>
 								if agent.Edges.Antivirus.IsUpdated {
 									<td class="!align-middle"><uk-icon hx-history="false" icon="shield-check" custom-class="h-5 w-5 text-green-600" uk-cloack></uk-icon></td>

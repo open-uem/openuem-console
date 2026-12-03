@@ -148,6 +148,7 @@ en:
   View: "View"
   Virtual: "Virtual"
   VM: "Virtual Machine"
+  WAN IP Address: "WAN IP Address"
   WaitingForAdmission: "Waiting for Admission"
   Welcome: "Welcome!"
   Search: "Search"
@@ -410,6 +411,7 @@ en:
       total_size: "Total Size"
       remaining_space: "Remaining Space"
       bitlocker: "BitLocker"
+      removable: "Removable"
       bitlocker_encrypted: "Encrypted"
       bitlocker_unencrypted: "Unencrypted"
       bitlocker_unknown: "Unknown"
@@ -496,6 +498,10 @@ en:
     filter_by_name: "Filter by EDR name"
     filter_by_enabled: "Filter by EDR enabled status"
     filter_by_updated: "Filter by EDR updates status"
+  firewall:
+    title: "Firewall"
+  tpm:
+    title: "TPM"
   install:
     title: "Install"
     phase_1: "Search for software packets that can be installed by OpenUEM agents on demand. Then use the button associated to each package to select the agents where te package will be installed"

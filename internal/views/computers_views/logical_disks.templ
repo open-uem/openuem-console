@@ -55,6 +55,7 @@ templ LogicalDisks(c echo.Context, p partials.PaginationAndSort, agent *ent.Agen
 									<th>{ i18n.T(ctx, "inventory.logical_disk.remaining_space") }</th>
 									<th>{ i18n.T(ctx, "inventory.logical_disk.total_size") }</th>
 									<th>{ i18n.T(ctx, "inventory.logical_disk.bitlocker") }</th>
+									<th>{ i18n.T(ctx, "inventory.logical_disk.removable") }</th>
 									if  agent.SftpPort != "" {
 										<th>{ i18n.T(ctx, "inventory.file_browser.title") }</th>
 									}
@@ -81,6 +82,13 @@ templ LogicalDisks(c echo.Context, p partials.PaginationAndSort, agent *ent.Agen
 									<td class="!align-middle">{ disk.SizeInUnits }</td>
 									<td class="!align-middle">
 										@partials.BitlockerStatus(disk.BitlockerStatus)
+									</td>
+									<td class="!align-middle">
+										if disk.IsRemovable {
+											<uk-icon hx-history="false" icon="usb" custom-class="h-5 w-5 text-orange-500" uk-cloack></uk-icon>
+										} else {
+											<span>-</span>
+										}
 									</td>
 									if agent.SftpPort != "" && agent.SftpService && (!commonInfo.DetectRemoteAgents || (commonInfo.DetectRemoteAgents && !agent.IsRemote)) {
 										<td class="!align-middle">
