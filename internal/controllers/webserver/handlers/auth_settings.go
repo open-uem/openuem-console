@@ -3,6 +3,7 @@ package handlers
 import (
 	"slices"
 	"strconv"
+	"strings"
 
 	"github.com/invopop/ctxi18n/i18n"
 	"github.com/labstack/echo/v4"
@@ -95,6 +96,35 @@ func (h *Handler) AuthenticationSettings(c echo.Context) error {
 		}
 
 		if err := h.Model.SaveAuthenticationSettings(useCertificates, allowRegister, useOIDC, oidcProvider, oidcServer, oidcClientID, oidcRole, autoCreate, autoApprove, usePasswd, h.EncryptionMasterKey); err != nil {
+			return RenderError(c, partials.ErrorMessage(i18n.T(c.Request().Context(), "authentication.settings_not_saved", err.Error()), true))
+		}
+
+		ldapPort, err := strconv.Atoi(c.FormValue("authentication-ldap-port"))
+		if err != nil || ldapPort <= 0 {
+			ldapPort = 389
+		}
+
+		ldapUseTLS, err := strconv.ParseBool(c.FormValue("authentication-ldap-use-tls"))
+		if err != nil {
+			ldapUseTLS = false
+		}
+
+		ldapSkipVerify, err := strconv.ParseBool(c.FormValue("authentication-ldap-skip-verify"))
+		if err != nil {
+			ldapSkipVerify = false
+		}
+
+		if err := h.Model.SaveLDAPSettings(
+			strings.TrimSpace(c.FormValue("authentication-ldap-server")),
+			ldapPort,
+			ldapUseTLS,
+			ldapSkipVerify,
+			strings.TrimSpace(c.FormValue("authentication-ldap-bind-dn")),
+			c.FormValue("authentication-ldap-bind-password"),
+			strings.TrimSpace(c.FormValue("authentication-ldap-base-dn")),
+			strings.TrimSpace(c.FormValue("authentication-ldap-user-filter")),
+			h.EncryptionMasterKey,
+		); err != nil {
 			return RenderError(c, partials.ErrorMessage(i18n.T(c.Request().Context(), "authentication.settings_not_saved", err.Error()), true))
 		}
 

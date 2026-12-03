@@ -1,0 +1,123 @@
+package admin_views
+
+import (
+	"github.com/invopop/ctxi18n/i18n"
+	"github.com/labstack/echo/v4"
+	"github.com/open-uem/openuem-console/internal/ldap"
+	"github.com/open-uem/openuem-console/internal/views/layout"
+	"github.com/open-uem/openuem-console/internal/views/partials"
+)
+
+templ LDAPImport(c echo.Context, commonInfo *partials.CommonInfo) {
+	@partials.Header(c, []partials.Breadcrumb{{Title: i18n.T(ctx, "Global Config"), Url: "/admin/users"}, {Title: i18n.T(ctx, "User.other"), Url: "/admin/users"}, {Title: i18n.T(ctx, "ldap.import_title"), Url: "/admin/users/ldap"}}, commonInfo)
+	<main class="grid flex-1 items-start gap-4 p-4 sm:px-6 sm:py-0 md:gap-8">
+		<div class="uk-width-1-2@m uk-card uk-card-default">
+			<div class="uk-card-body uk-flex uk-flex-column gap-4">
+				<div class="uk-card uk-card-default">
+					<div class="uk-card-header">
+						<h3 class="uk-card-title">{ i18n.T(ctx, "ldap.import_title") }</h3>
+						<p class="uk-margin-small-top uk-text-small">
+							{ i18n.T(ctx, "ldap.import_description") }
+						</p>
+					</div>
+					<div class="uk-card-body flex flex-col gap-4">
+						<div id="error" class="hidden"></div>
+						<form
+							class="flex gap-4 items-end"
+							hx-post="/admin/users/ldap/search"
+							hx-target="#ldap-results"
+							hx-swap="innerHTML"
+							hx-indicator="#ldap-search-spinner"
+						>
+							<div class="flex flex-col gap-2 w-1/2">
+								<label class="uk-text-bold" for="ldap-search">{ i18n.T(ctx, "ldap.search_label") }</label>
+								<input class="uk-input" type="text" id="ldap-search" name="ldap-search" placeholder={ i18n.T(ctx, "ldap.search_placeholder") } spellcheck="false" autocomplete="off"/>
+							</div>
+							<button type="submit" class="uk-button uk-button-primary flex gap-2 items-center">
+								<uk-icon id="ldap-search-spinner" hx-history="false" icon="loader-circle" custom-class="htmx-indicator h-4 w-4 animate-spin" uk-cloack></uk-icon>
+								{ i18n.T(ctx, "ldap.search_button") }
+							</button>
+						</form>
+						<div id="ldap-results"></div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</main>
+}
+
+templ LDAPSearchResults(c echo.Context, users []ldap.User) {
+	<form
+		hx-post="/admin/users/ldap/import"
+		hx-target="#main"
+		hx-swap="outerHTML"
+		hx-push-url="false"
+		class="flex flex-col gap-4 mt-4"
+	>
+		<p class="uk-text-small">{ i18n.T(ctx, "ldap.users_found", len(users)) }</p>
+		<table class="uk-table uk-table-divider uk-table-small uk-table-hover uk-table-striped">
+			<thead>
+				<tr>
+					<th>
+						<input
+							class="uk-checkbox"
+							type="checkbox"
+							_="on click
+								set checked to my.checked
+								for el in <input[type=checkbox][name=selected]/>
+									set el.checked to checked
+								end
+							end"
+						/>
+					</th>
+					<th>{ i18n.T(ctx, "users.uid") }</th>
+					<th>{ i18n.T(ctx, "users.name") }</th>
+					<th>{ i18n.T(ctx, "users.email") }</th>
+					<th>{ i18n.T(ctx, "users.phone") }</th>
+				</tr>
+			</thead>
+			<tbody>
+				for _, u := range users {
+					<tr>
+						<td>
+							<input class="uk-checkbox" type="checkbox" name="selected" value={ u.UID } checked?={ u.Email != "" }/>
+							<input type="hidden" name="uid" value={ u.UID }/>
+							<input type="hidden" name="name" value={ u.Name }/>
+							<input type="hidden" name="email" value={ u.Email }/>
+							<input type="hidden" name="phone" value={ u.Phone }/>
+						</td>
+						<td class="!align-middle">{ u.UID }</td>
+						<td class="!align-middle">{ u.Name }</td>
+						<td class="!align-middle">
+							{ u.Email }
+							if u.Email == "" {
+								<span class="uk-text-danger uk-text-small ml-1">{ i18n.T(ctx, "ldap.no_email") }</span>
+							}
+						</td>
+						<td class="!align-middle">{ u.Phone }</td>
+					</tr>
+				}
+			</tbody>
+		</table>
+		<div class="flex gap-4 items-center">
+			<label class="uk-text-bold" for="auth-type">{ i18n.T(ctx, "ldap.auth_type") }</label>
+			<select class="uk-select w-1/3" id="auth-type" name="auth-type">
+				<option value={ CERTIFICATES_AUTH } selected>{ i18n.T(ctx, "authentication.certificate") }</option>
+				<option value={ PASSWORD_AUTH }>{ i18n.T(ctx, "authentication.passwd") }</option>
+				<option value={ OIDC_AUTH }>{ i18n.T(ctx, "authentication.oidc") }</option>
+			</select>
+		</div>
+		<p class="uk-text-small uk-text-muted">{ i18n.T(ctx, "ldap.auth_type_hint") }</p>
+		<div class="flex flex-row-reverse">
+			<button type="submit" class="uk-button uk-button-primary">
+				<uk-icon icon="user-plus" class="mr-2"></uk-icon>{ i18n.T(ctx, "ldap.import_button") }
+			</button>
+		</div>
+	</form>
+}
+
+templ LDAPImportIndex(title string, cmp templ.Component, commonInfo *partials.CommonInfo) {
+	@layout.Base("admin", commonInfo) {
+		@cmp
+	}
+}
