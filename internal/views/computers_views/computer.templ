@@ -144,6 +144,35 @@ templ Computer(c echo.Context, p partials.PaginationAndSort, agent *ent.Agent, c
 							</table>
 						</div>
 					</div>
+					<div>
+						<div class="uk-card uk-card-body uk-card-default">
+							<table class="uk-table uk-table-small uk-table-divider uk-table-justify">
+								<tr>
+									<th colspan="4">{ i18n.T(ctx, "inventory.hardware.graphics_cards") }</th>
+								</tr>
+								<tr>
+									<th>{ i18n.T(ctx, "inventory.hardware.model") }</th>
+									<th>{ i18n.T(ctx, "inventory.hardware.vendor") }</th>
+									<th>{ i18n.T(ctx, "inventory.hardware.memory") }</th>
+									<th>{ i18n.T(ctx, "inventory.hardware.driver_version") }</th>
+								</tr>
+								if len(agent.Edges.Graphicscards) > 0 {
+									for _, gpu := range agent.Edges.Graphicscards {
+										<tr>
+											<td>{ gpu.Model }</td>
+											<td>{ gpu.Vendor }</td>
+											<td>{ gpu.Memory }</td>
+											<td>{ gpu.DriverVersion }</td>
+										</tr>
+									}
+								} else {
+									<tr>
+										<td colspan="4">-</td>
+									</tr>
+								}
+							</table>
+						</div>
+					</div>
 				</div>
 			</div>
 		</div>

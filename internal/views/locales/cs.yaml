@@ -148,6 +148,7 @@ cs:
   View: "Zobrazit"
   Virtual: "Virtuální"
   VM: "Virtuální počítač"
+  WAN IP Address: "Veřejná IP adresa"
   WaitingForAdmission: "Čeká na schválení"
   Welcome: "Vítejte!"
   Search: "Hledat"
@@ -380,6 +381,8 @@ cs:
       speed: "Rychlost"
       part_number: "Díl č."
       vendor: "Výrobce"
+      graphics_cards: "Grafické karty"
+      driver_version: "Verze ovladače"
     os:
       title: "Operační systém"
       description: "Toto jsou informace o operačním systému ohlášené agentem OpenUEM"
@@ -410,6 +413,7 @@ cs:
       total_size: "Celková velikost"
       remaining_space: "Zbývající místo"
       bitlocker: "BitLocker"
+      removable: "Vyměnitelný"
       bitlocker_encrypted: "Zašifrováno"
       bitlocker_unencrypted: "Nezašifrováno"
       bitlocker_unknown: "Neznámé"
@@ -496,6 +500,10 @@ cs:
     filter_by_name: "Filtrovat podle názvu EDR"
     filter_by_enabled: "Filtrovat podle stavu povolení EDR"
     filter_by_updated: "Filtrovat podle stavu aktualizací EDR"
+  firewall:
+    title: "Firewall"
+  tpm:
+    title: "TPM"
   install:
     title: "Instalovat"
     phase_1: "Vyhledejte softwarové balíčky, které mohou agenti OpenUEM nainstalovat na vyžádání. Poté pomocí tlačítka u každého balíčku vyberte agenty, na kterých bude balíček nainstalován"
