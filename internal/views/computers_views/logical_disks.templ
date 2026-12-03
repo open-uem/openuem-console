@@ -20,6 +20,7 @@ templ LogicalDisks(c echo.Context, p partials.PaginationAndSort, agent *ent.Agen
 					@partials.ConfirmDeleteAgent(c, i18n.T(ctx, "agents.confirm_delete"), string(templ.URL(partials.GetNavigationUrl(commonInfo, "/computers"))), string(templ.URL(partials.GetNavigationUrl(commonInfo, fmt.Sprintf("/computers/%s", agent.ID)))))
 				}
 				<div id="error" class="hidden"></div>
+				<div id="success" class="hidden"></div>
 				<div class="uk-width-1-2@m uk-card uk-card-default">
 					<div class="uk-card-header">
 						<div class="flex items-center gap-2">
@@ -55,6 +56,10 @@ templ LogicalDisks(c echo.Context, p partials.PaginationAndSort, agent *ent.Agen
 									<th>{ i18n.T(ctx, "inventory.logical_disk.remaining_space") }</th>
 									<th>{ i18n.T(ctx, "inventory.logical_disk.total_size") }</th>
 									<th>{ i18n.T(ctx, "inventory.logical_disk.bitlocker") }</th>
+									<th>{ i18n.T(ctx, "inventory.logical_disk.removable") }</th>
+									if agent.Os == "windows" {
+										<th>{ i18n.T(ctx, "inventory.logical_disk.bitlocker_actions") }</th>
+									}
 									if  agent.SftpPort != "" {
 										<th>{ i18n.T(ctx, "inventory.file_browser.title") }</th>
 									}
@@ -82,6 +87,44 @@ templ LogicalDisks(c echo.Context, p partials.PaginationAndSort, agent *ent.Agen
 									<td class="!align-middle">
 										@partials.BitlockerStatus(disk.BitlockerStatus)
 									</td>
+									<td class="!align-middle">
+										if disk.IsRemovable {
+											<uk-icon hx-history="false" icon="usb" custom-class="h-5 w-5 text-orange-500" uk-cloack></uk-icon>
+										} else {
+											<span>-</span>
+										}
+									</td>
+									if agent.Os == "windows" {
+										<td class="!align-middle">
+											@partials.MoreButton(i)
+											<div class="uk-drop uk-dropdown w-72" uk-dropdown="mode: click">
+												<ul class="uk-dropdown-nav uk-nav">
+													if disk.BitlockerStatus == "Unencrypted" {
+														if disk.IsRemovable {
+															@BitLockerPassphraseAction(agent, disk.Label, "encrypt", i18n.T(ctx, "inventory.logical_disk.bitlocker_encrypt_with_passphrase"), "passphrase", i18n.T(ctx, "inventory.logical_disk.bitlocker_passphrase"), commonInfo)
+														} else {
+															@BitLockerSimpleAction(agent, disk.Label, "encrypt", i18n.T(ctx, "inventory.logical_disk.bitlocker_encrypt"), "lock", commonInfo)
+														}
+													}
+													if disk.BitlockerStatus == "Encrypted" {
+														if !disk.IsRemovable {
+															@BitLockerSimpleAction(agent, disk.Label, "suspend", i18n.T(ctx, "inventory.logical_disk.bitlocker_suspend_protection"), "pause", commonInfo)
+															@BitLockerSimpleAction(agent, disk.Label, "resume", i18n.T(ctx, "inventory.logical_disk.bitlocker_resume_protection"), "play", commonInfo)
+														}
+														if disk.IsRemovable {
+															@BitLockerSimpleAction(agent, disk.Label, "enable_autounlock", i18n.T(ctx, "inventory.logical_disk.bitlocker_enable_autounlock"), "unlock", commonInfo)
+															@BitLockerSimpleAction(agent, disk.Label, "disable_autounlock", i18n.T(ctx, "inventory.logical_disk.bitlocker_disable_autounlock"), "lock", commonInfo)
+															@BitLockerPassphraseAction(agent, disk.Label, "change_passphrase", i18n.T(ctx, "inventory.logical_disk.bitlocker_change_passphrase"), "new_passphrase", i18n.T(ctx, "inventory.logical_disk.bitlocker_new_passphrase"), commonInfo)
+														}
+														@BitLockerSimpleAction(agent, disk.Label, "decrypt", i18n.T(ctx, "inventory.logical_disk.bitlocker_decrypt"), "lock-open", commonInfo)
+													}
+													if disk.BitlockerStatus != "Encrypted" && disk.BitlockerStatus != "Unencrypted" {
+														<li><span class="uk-text-small uk-text-muted">-</span></li>
+													}
+												</ul>
+											</div>
+										</td>
+									}
 									if agent.SftpPort != "" && agent.SftpService && (!commonInfo.DetectRemoteAgents || (commonInfo.DetectRemoteAgents && !agent.IsRemote)) {
 										<td class="!align-middle">
 											<form>
@@ -123,4 +166,47 @@ templ LogicalDisks(c echo.Context, p partials.PaginationAndSort, agent *ent.Agen
 			</div>
 		</div>
 	</main>
+}
+
+templ BitLockerSimpleAction(agent *ent.Agent, drive, action, label, icon string, commonInfo *partials.CommonInfo) {
+	<li>
+		<form>
+			<input type="hidden" name="drive" value={ drive }/>
+			<input type="hidden" name="action" value={ action }/>
+			<button
+				class="flex gap-2 items-center w-full px-4 py-2 text-left"
+				type="button"
+				hx-post={ string(templ.URL(partials.GetNavigationUrl(commonInfo, fmt.Sprintf("/computers/%s/bitlocker", agent.ID)))) }
+				hx-target="#error"
+				hx-push-url="false"
+				hx-swap="outerHTML"
+				hx-confirm={ i18n.T(ctx, "inventory.logical_disk.bitlocker_confirm", drive) }
+			>
+				<uk-icon hx-history="false" icon={ icon } custom-class="h-5 w-5" uk-cloack></uk-icon>
+				{ label }
+			</button>
+		</form>
+	</li>
+}
+
+templ BitLockerPassphraseAction(agent *ent.Agent, drive, action, label, inputName, placeholder string, commonInfo *partials.CommonInfo) {
+	<li>
+		<form class="px-4 py-2">
+			<input type="hidden" name="drive" value={ drive }/>
+			<input type="hidden" name="action" value={ action }/>
+			<input class="uk-input uk-form-small mb-2" type="password" name={ inputName } placeholder={ placeholder } minlength="8" autocomplete="new-password"/>
+			<button
+				class="flex gap-2 items-center w-full text-left"
+				type="button"
+				hx-post={ string(templ.URL(partials.GetNavigationUrl(commonInfo, fmt.Sprintf("/computers/%s/bitlocker", agent.ID)))) }
+				hx-target="#error"
+				hx-push-url="false"
+				hx-swap="outerHTML"
+				hx-confirm={ i18n.T(ctx, "inventory.logical_disk.bitlocker_confirm", drive) }
+			>
+				<uk-icon hx-history="false" icon="key-round" custom-class="h-5 w-5" uk-cloack></uk-icon>
+				{ label }
+			</button>
+		</form>
+	</li>
 }
