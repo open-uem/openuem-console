@@ -2,6 +2,7 @@ package views
 
 import (
 	"github.com/gohugoio/locales"
+	"github.com/gohugoio/locales/ar"
 	"github.com/gohugoio/locales/cs"
 	"github.com/gohugoio/locales/de"
 	"github.com/gohugoio/locales/en"
@@ -16,6 +17,8 @@ func GetTranslatorForDates(c echo.Context) locales.Translator {
 	i18nCode := i18n.GetLocale(c.Request().Context()).Code().String()
 
 	switch i18nCode {
+	case "ar":
+		l = ar.New()
 	case "cs":
 		l = cs.New()
 	case "es":
