@@ -33,9 +33,11 @@ const (
 
 	// The repository is registered on the agents again every 30 minutes, so agents that
 	// were admitted automatically, reinstalled or offline get it too. Agents only run
-	// winget when the source changed.
+	// winget when the source changed or winget lost it.
 	winGetSourceRegistrationInterval = 30 * time.Minute
-	winGetSourceRegistrationTimeout  = 10 * time.Second
+	// The agent answers once winget has the source, so it can report the failures: winget
+	// lists and validates the source, which takes longer than a plain message
+	winGetSourceRegistrationTimeout = 90 * time.Second
 )
 
 var identifierPartPattern = regexp.MustCompile(`[^0-9A-Za-z]+`)
@@ -407,6 +409,16 @@ func (h *Handler) registerWinGetSources(agentIDs []string) map[string]error {
 	wg.Wait()
 
 	return failures
+}
+
+// ensureWinGetSource registers the repository on an agent before a package of it is
+// deployed. winget's sources can be lost, e.g. when the App Installer is updated, and
+// winget would fail with "the source name does not exist" (0x8A150012). A failure is only
+// logged: the deployment reports it more precisely.
+func (h *Handler) ensureWinGetSource(agentID string) {
+	if err := h.registerWinGetSource(agentID); err != nil {
+		log.Printf("[ERROR]: could not register the winget repository on the agent %s, reason: %v", agentID, err)
+	}
 }
 
 func (h *Handler) registerWinGetSource(agentID string) error {

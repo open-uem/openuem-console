@@ -457,6 +457,26 @@ func (h *Handler) runScheduledPackageAction(agents []*ent.Agent, event *ent.Sche
 	// sources, which may be unreachable or broken under SYSTEM
 	repository := h.scheduledEventRepository(event.PackageID, tenantID)
 
+	// The agents need the repository before they are asked to install from it:
+	// winget's sources can be lost, e.g. when the App Installer is updated, and
+	// the deployment would fail with "the source name does not exist". Agents
+	// that can't register it are logged, so the run still asks the others.
+	unregistered := 0
+	if repository != "" {
+		agentIDs := make([]string, 0, len(agents))
+		for _, a := range agents {
+			agentIDs = append(agentIDs, a.ID)
+		}
+		for agentID, err := range h.registerWinGetSources(agentIDs) {
+			log.Printf("[ERROR]: could not register the winget repository on the agent %s, reason: %v", agentID, err)
+			unregistered++
+		}
+	}
+	unregisteredNote := ""
+	if unregistered > 0 {
+		unregisteredNote = fmt.Sprintf(", the winget repository could not be registered on %d computer(s)", unregistered)
+	}
+
 	asked, failures := 0, 0
 	limit := make(chan struct{}, updatePackagesConcurrency)
 	var mu sync.Mutex
@@ -518,9 +538,9 @@ func (h *Handler) runScheduledPackageAction(agents []*ent.Agent, event *ent.Sche
 	wg.Wait()
 
 	if failures > 0 {
-		return failures == len(agents), fmt.Sprintf("%d computer(s) were asked to %s %s, %d request(s) failed", asked-failures, action, event.PackageName, failures)
+		return failures == len(agents), fmt.Sprintf("%d computer(s) were asked to %s %s, %d request(s) failed%s", asked-failures, action, event.PackageName, failures, unregisteredNote)
 	}
-	return false, fmt.Sprintf("%d computer(s) were asked to %s %s", asked, action, event.PackageName)
+	return false, fmt.Sprintf("%d computer(s) were asked to %s %s%s", asked, action, event.PackageName, unregisteredNote)
 }
 
 // scheduledEventRepository returns the console's winget repository when the
