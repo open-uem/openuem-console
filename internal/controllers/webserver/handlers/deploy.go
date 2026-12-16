@@ -312,6 +312,14 @@ func (h *Handler) DeployPackageToSelectedAgents(c echo.Context) error {
 	repository := ""
 	if source == models.LibraryPackageSource {
 		repository = wingetrepo.SourceIdentifier
+
+		// The agents need the repository before they are asked to install from it:
+		// winget's sources can be lost, e.g. when the App Installer is updated, and the
+		// deployment would fail with "the source name does not exist". Agents that
+		// can't register it are logged, so the deployment still runs on the others.
+		for agentID, err := range h.registerWinGetSources(allowed) {
+			log.Printf("[ERROR]: could not register the winget repository on the agent %s, reason: %v", agentID, err)
+		}
 	}
 
 	for _, agent := range allowed {

@@ -1117,6 +1117,7 @@ func (h *Handler) ComputerDeployInstall(c echo.Context) error {
 	// sources, which may be unreachable or broken under SYSTEM
 	if packageSource == models.LibraryPackageSource {
 		action.Repository = wingetrepo.SourceIdentifier
+		h.ensureWinGetSource(agentId)
 	}
 	action.Action = "install"
 
@@ -1188,6 +1189,7 @@ func (h *Handler) ComputerDeployUpdate(c echo.Context) error {
 	// sources, which may be unreachable or broken under SYSTEM
 	if packageSource == models.LibraryPackageSource {
 		action.Repository = wingetrepo.SourceIdentifier
+		h.ensureWinGetSource(agentId)
 	}
 	action.Action = "update"
 
@@ -1274,6 +1276,7 @@ func (h *Handler) ComputerDeployUninstall(c echo.Context) error {
 	// sources, which may be unreachable or broken under SYSTEM
 	if packageSource == models.LibraryPackageSource {
 		action.Repository = wingetrepo.SourceIdentifier
+		h.ensureWinGetSource(agentId)
 	}
 	action.Action = "uninstall"
 
